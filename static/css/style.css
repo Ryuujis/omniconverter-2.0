@@ -88,8 +88,8 @@ kbd {
 /* --------------------------------------------------------------------------
    Atmosfer
    -------------------------------------------------------------------------- */
-.ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-.ambient__glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+.ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; contain: strict; }
+.ambient__glow { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .5; will-change: transform; }
 .ambient__glow--a {
   width: 720px; height: 720px; right: -220px; top: -280px;
   background: radial-gradient(circle, rgba(255, 90, 54, .42), rgba(255, 90, 54, 0) 65%);
@@ -109,9 +109,7 @@ kbd {
   mask-image: radial-gradient(ellipse 70% 55% at 65% 0%, #000 0%, transparent 75%);
 }
 .ambient__grain {
-  position: absolute; inset: -50%;
-  opacity: .07; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  display: none;
 }
 @keyframes drift-a { to { transform: translate(-140px, 120px) scale(1.12); } }
 @keyframes drift-b { to { transform: translate(180px, -90px) scale(.92); } }
@@ -1578,3 +1576,97 @@ kbd {
     background: rgba(246, 241, 231, 0.92);
   }
 }
+
+/* ==========================================================================
+   Ek Stüdyo Modları (Görsel Bozma, PDF Düzenle, Dosya Araçları)
+   ========================================================================== */
+.img-mode,
+.tool-mode { display: none; }
+.img-mode.active,
+.tool-mode.active { display: block; animation: rise .5s var(--ease) both; }
+
+.canvas-stage {
+  display: grid;
+  place-items: center;
+  min-height: 360px;
+  border-radius: 16px;
+  border: 1px dashed var(--line-2);
+  padding: 12px;
+  overflow: hidden;
+}
+.canvas-stage canvas {
+  max-width: 100%;
+  max-height: 540px;
+  border-radius: 10px;
+  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, .65);
+}
+
+.pdf-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+}
+.pdf-stats > div {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.pdf-stats span {
+  display: block;
+  font: 600 10px/1 var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.pdf-stats b { font: 600 16px/1.1 var(--mono); color: var(--ink); }
+
+.pdf-meta-list,
+.fi-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  max-height: 220px;
+  overflow: auto;
+}
+.pdf-meta-list > div,
+.fi-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 12.5px;
+}
+.pdf-meta-list span,
+.fi-rows span { color: var(--muted); font: 600 11px var(--mono); flex: none; }
+.pdf-meta-list code,
+.fi-rows code { font: 11px var(--mono); color: var(--ink-2); word-break: break-all; text-align: right; }
+
+.file-rows { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow: auto; }
+.file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 12.5px;
+}
+.file-row__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cmp-badge {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font: 600 12.5px var(--sans);
+  border: 1px solid var(--line);
+}
+.cmp-badge.is-same { color: var(--ok); background: rgba(143, 227, 173, .1); border-color: rgba(143, 227, 173, .3); }
+.cmp-badge.is-diff { color: var(--warn); background: rgba(255, 181, 71, .1); border-color: rgba(255, 181, 71, .3); }

@@ -127,6 +127,8 @@
     form.append('quality', quality.value);
     form.append('scale', scale.value);
     form.append('bg_color', bg.value);
+    form.append('rotate', $('imgRotate')?.value || '0');
+    form.append('flip', $('imgFlip')?.value || 'none');
     const res = await fetch('/api/convert-image', { method: 'POST', body: form });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
@@ -141,7 +143,8 @@
     render();
     try {
       let blob;
-      if (CANVAS_FORMATS.includes(fmt)) {
+      const hasTransform = ($('imgRotate')?.value || '0') !== '0' || ($('imgFlip')?.value || 'none') !== 'none';
+      if (!hasTransform && CANVAS_FORMATS.includes(fmt)) {
         try {
           blob = await convertInBrowser(item, fmt);
         } catch (e) {

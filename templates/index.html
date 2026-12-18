@@ -235,12 +235,20 @@
       <div class="hero">
         <span class="hero__num" aria-hidden="true">02</span>
         <div>
-          <p class="eyebrow">JPG · PNG · WEBP · BMP · ICO</p>
-          <h1 class="hero__title">Görsel <em>Dönüştürücü</em></h1>
-          <p class="hero__lede">Toplu dönüştür, sıkıştır, ölçekle. Tarayıcıda başlar; gerekirse yerel Pillow motoruna geçer.</p>
+          <p class="eyebrow">JPG · PNG · WEBP · BMP · ICO · Efekt &amp; Bozma</p>
+          <h1 class="hero__title">Görsel <em>Stüdyosu</em></h1>
+          <p class="hero__lede">Toplu dönüştür, boyutlandır, döndür, görüntü bozma/sansür uygula veya filigran ekle.</p>
         </div>
       </div>
 
+      <div class="modes" role="tablist" aria-label="Görsel modu">
+        <button class="mode-btn active" data-img-mode="convert" type="button"><svg class="ico"><use href="#i-image"/></svg><span><b>Dönüştür &amp; Boyutlandır</b><small>JPG, PNG, WEBP, ICO, döndür</small></span></button>
+        <button class="mode-btn" data-img-mode="distort" type="button"><svg class="ico"><use href="#i-spark"/></svg><span><b>Görüntü Bozma &amp; Efekt</b><small>Piksel, glitch, bulanık, sansür</small></span></button>
+        <button class="mode-btn" data-img-mode="studio" type="button"><svg class="ico"><use href="#i-palette"/></svg><span><b>Filigran &amp; Araçlar</b><small>Çerçeve, sosyal ölçü, palet</small></span></button>
+        <button class="mode-btn" data-img-mode="ocr" type="button"><svg class="ico"><use href="#i-text"/></svg><span><b>Görsel → Yazı (OCR)</b><small>Fotoğraftan metin oku</small></span></button>
+      </div>
+
+      <div class="img-mode active" id="img-mode-convert">
       <div class="grid grid--image">
         <div class="stack">
           <label class="drop" id="imgDrop" tabindex="0">
@@ -287,6 +295,25 @@
                 </label>
               </div>
             </div>
+            <div class="field-row">
+              <label class="field">
+                <span class="field__label">Döndür</span>
+                <select id="imgRotate" class="select">
+                  <option value="0">Yok (0°)</option>
+                  <option value="90">90° Saat Yönü</option>
+                  <option value="180">180° Ters</option>
+                  <option value="270">270° Sola</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Çevir (Ayna)</span>
+                <select id="imgFlip" class="select">
+                  <option value="none">Yok</option>
+                  <option value="h">Yatay Çevir</option>
+                  <option value="v">Dikey Çevir</option>
+                </select>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -309,6 +336,190 @@
           </div>
         </div>
       </div>
+      </div>
+
+      <!-- Görsel Mod 2: Görüntü Bozma & Efekt -->
+      <div class="img-mode" id="img-mode-distort">
+        <div class="grid grid--image">
+          <div class="stack">
+            <label class="drop drop--compact" id="distDrop" tabindex="0">
+              <input id="distInput" type="file" accept="image/*" hidden>
+              <svg class="drop__frame" aria-hidden="true"><rect x="1" y="1" rx="22" ry="22"/></svg>
+              <span class="drop__icon"><svg class="ico"><use href="#i-spark"/></svg></span>
+              <span class="drop__title">Bozulacak görseli bırak</span>
+              <span class="drop__hint">Canlı önizleme · tüm efektler tarayıcıda</span>
+            </label>
+            <div class="card settings">
+              <p class="card__label">Görüntü bozma ayarları</p>
+              <div class="field">
+                <span class="field__label">Pikselleştirme <output id="distPixelateVal">1 px</output></span>
+                <input id="distPixelate" class="range" type="range" min="1" max="48" value="1">
+              </div>
+              <div class="field">
+                <span class="field__label">Bulanıklaştırma <output id="distBlurVal">0 px</output></span>
+                <input id="distBlur" class="range" type="range" min="0" max="30" value="0">
+              </div>
+              <div class="field">
+                <span class="field__label">Glitch (RGB Kaydırma) <output id="distGlitchVal">0%</output></span>
+                <input id="distGlitch" class="range" type="range" min="0" max="100" value="0">
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <span class="field__label">Tarama çizgisi <output id="distScanlinesVal">0%</output></span>
+                  <input id="distScanlines" class="range" type="range" min="0" max="100" value="0">
+                </div>
+                <div class="field">
+                  <span class="field__label">Gren / Gürültü <output id="distNoiseVal">0%</output></span>
+                  <input id="distNoise" class="range" type="range" min="0" max="100" value="0">
+                </div>
+              </div>
+              <div class="field">
+                <span class="field__label">Posterize (Renk Azaltma) <output id="distPosterizeVal">Kapalı</output></span>
+                <input id="distPosterize" class="range" type="range" min="2" max="32" value="32">
+              </div>
+              <div class="field-row">
+                <label class="field"><span class="field__label">Sanat / Renk Efekti</span>
+                  <select id="distFilter" class="select">
+                    <option value="none">Yok</option>
+                    <option value="grayscale">Siyah-Beyaz</option>
+                    <option value="sepia">Sepya</option>
+                    <option value="invert">Negatif (Invert)</option>
+                    <option value="threshold">Eşik (Threshold)</option>
+                    <option value="solarize">Solarize</option>
+                    <option value="sketch">Eskiz (Sketch)</option>
+                    <option value="emboss">Kabartma (Emboss)</option>
+                    <option value="sharpen">Keskinleştir</option>
+                    <option value="protanopia">Renk Körlüğü (Protanopia)</option>
+                    <option value="deuteranopia">Renk Körlüğü (Deuteranopia)</option>
+                  </select>
+                </label>
+                <label class="field"><span class="field__label">Bölge Sansürü (Çiz)</span>
+                  <select id="distRedactMode" class="select">
+                    <option value="off">Kapalı</option>
+                    <option value="pixel">Pikselli Sansür</option>
+                    <option value="black">Siyah Karartma</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field"><span class="field__label">Çıktı formatı</span>
+                  <select id="distFormat" class="select">
+                    <option value="image/png">PNG</option>
+                    <option value="image/jpeg">JPG</option>
+                    <option value="image/webp">WEBP</option>
+                  </select>
+                </label>
+                <div class="field" style="justify-content:flex-end;">
+                  <button class="btn btn--ghost btn--sm" id="distUndoRedact" type="button">Son Sansürü Al</button>
+                </div>
+              </div>
+              <div class="field-row">
+                <button class="btn btn--ghost" id="distReset" type="button">Sıfırla</button>
+                <button class="btn btn--accent" id="distDownload" type="button" disabled><span class="btn__label">İndir</span><svg class="ico"><use href="#i-download"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="desk">
+            <div class="desk__bar"><span class="file-badge" id="distInfo">Görsel yok</span><span class="desk__meta">Bölge sansürü için görsel üzerinde sürükleyin</span></div>
+            <div class="canvas-stage">
+              <canvas id="distCanvas" hidden></canvas>
+              <div class="empty" id="distEmpty"><div class="empty__art" aria-hidden="true"><span></span><span></span><span></span></div><p>Soldan bir görsel seçin; bozma efektleri burada canlı görünür.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Görsel Mod 3: Filigran, Çerçeve & Araçlar -->
+      <div class="img-mode" id="img-mode-studio">
+        <div class="grid grid--image">
+          <div class="stack">
+            <label class="drop drop--compact" id="stDrop" tabindex="0">
+              <input id="stInput" type="file" accept="image/*" hidden>
+              <svg class="drop__frame" aria-hidden="true"><rect x="1" y="1" rx="22" ry="22"/></svg>
+              <span class="drop__icon"><svg class="ico"><use href="#i-palette"/></svg></span>
+              <span class="drop__title">Görseli buraya bırak</span>
+              <span class="drop__hint">Filigran, çerçeve, sosyal ölçü &amp; palet</span>
+            </label>
+            <div class="card settings">
+              <p class="card__label">Stüdyo ayarları</p>
+              <div class="field-row">
+                <label class="field"><span class="field__label">Ölçü Önayarları</span>
+                  <select id="stPreset" class="select">
+                    <option value="orig">Orijinal Boyut</option>
+                    <option value="ig-post">Instagram Gönderi (1080×1080)</option>
+                    <option value="ig-story">Instagram Hikaye (1080×1920)</option>
+                    <option value="yt-thumb">YouTube Kapak (1280×720)</option>
+                    <option value="x-post">X / Twitter Gönderi (1200×675)</option>
+                  </select>
+                </label>
+                <label class="field"><span class="field__label">Çerçeve (px)</span>
+                  <input id="stBorder" class="input" type="number" min="0" max="120" value="0">
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field"><span class="field__label">Filigran Metni</span>
+                  <input id="stWmText" class="input" type="text" placeholder="Örn: @misacon">
+                </label>
+                <label class="field"><span class="field__label">Konum</span>
+                  <select id="stWmPos" class="select">
+                    <option value="br">Sağ Alt</option>
+                    <option value="bl">Sol Alt</option>
+                    <option value="tl">Sol Üst</option>
+                    <option value="center">Orta</option>
+                  </select>
+                </label>
+              </div>
+              <div class="field-row">
+                <div class="field"><span class="field__label">Çerçeve Rengi</span><input id="stBorderColor" type="color" value="#ffffff" class="input" style="height:42px;padding:4px;"></div>
+                <div class="field"><span class="field__label">Filigran Rengi</span><input id="stWmColor" type="color" value="#ffffff" class="input" style="height:42px;padding:4px;"></div>
+                <label class="field"><span class="field__label">Opaklık (%)</span><input id="stWmOpacity" class="input" type="number" min="10" max="100" value="65"></label>
+              </div>
+              <button class="btn btn--accent btn--block" id="stDownload" type="button" disabled><span class="btn__label">Stüdyo Çıktısını İndir (PNG)</span><svg class="ico"><use href="#i-download"/></svg></button>
+            </div>
+          </div>
+          <div class="desk">
+            <div class="desk__bar"><span class="file-badge" id="stMetaBox">Görsel yok</span></div>
+            <div class="canvas-stage">
+              <canvas id="stCanvas" hidden></canvas>
+              <div class="empty" id="stEmpty"><div class="empty__art" aria-hidden="true"><span></span><span></span><span></span></div><p>Görsel yüklenince EXIF temizlenmiş önizleme ve renk paleti burada çıkar.</p></div>
+            </div>
+            <div class="mirrors__list" id="stPaletteBox" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Görsel Mod 4: Görsel -> Yazı (OCR) -->
+      <div class="img-mode" id="img-mode-ocr">
+        <div class="grid grid--image">
+          <div class="stack">
+            <label class="drop drop--compact" id="ocrDrop" tabindex="0">
+              <input id="ocrInput" type="file" accept="image/*" hidden>
+              <svg class="drop__frame" aria-hidden="true"><rect x="1" y="1" rx="22" ry="22"/></svg>
+              <span class="drop__icon"><svg class="ico"><use href="#i-text"/></svg></span>
+              <span class="drop__title">Taranacak fotoğrafı bırak</span>
+              <span class="drop__hint">Türkçe &amp; İngilizce metin tanıma (OCR)</span>
+            </label>
+            <div class="card settings">
+              <p class="card__label">Önizleme</p>
+              <div class="canvas-stage" style="min-height:220px;">
+                <img id="ocrPreview" alt="" hidden style="max-width:100%;max-height:300px;border-radius:10px;">
+                <div class="empty" id="ocrEmpty"><p>Seçilen görsel burada görünür.</p></div>
+              </div>
+              <button class="btn btn--accent btn--block" id="ocrRunBtn" type="button" disabled><span class="btn__label">Yazıyı Tara</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+          <div class="desk">
+            <div class="desk__bar">
+              <span class="file-badge" id="ocrBadge">Görsel yok</span>
+              <div class="desk__actions">
+                <button class="btn btn--ghost btn--sm" id="ocrCopyBtn" type="button" disabled><svg class="ico"><use href="#i-copy"/></svg><span>Kopyala</span></button>
+                <button class="btn btn--ghost btn--sm" id="ocrTxtBtn" type="button" disabled><svg class="ico"><use href="#i-download"/></svg><span>TXT İndir</span></button>
+              </div>
+            </div>
+            <textarea id="ocrOutput" class="input input--mono" rows="16" placeholder="Fotoğraftan okunan metin burada görünür…"></textarea>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ======================= 03 PDF ======================= -->
@@ -327,6 +538,8 @@
         <button class="mode-btn" data-mode="images" type="button"><svg class="ico"><use href="#i-image"/></svg><span><b>Görsellerden</b><small>Her görsel bir sayfa</small></span></button>
         <button class="mode-btn" data-mode="text" type="button"><svg class="ico"><use href="#i-text"/></svg><span><b>Hızlı Not</b><small>Şablonla yaz</small></span></button>
         <button class="mode-btn" data-mode="merge" type="button"><svg class="ico"><use href="#i-merge"/></svg><span><b>Birleştirici</b><small>Karışık dosyalar</small></span></button>
+        <button class="mode-btn" data-mode="pdf-edit" type="button"><svg class="ico"><use href="#i-pages"/></svg><span><b>PDF Düzenle</b><small>Ayır, sil, sıkıştır, şifrele</small></span></button>
+        <button class="mode-btn" data-mode="pdf-export" type="button"><svg class="ico"><use href="#i-external"/></svg><span><b>PDF → Görsel/Metin</b><small>PNG, JPG, TXT, HTML</small></span></button>
       </div>
       <p class="fine-print"><svg class="ico"><use href="#i-info"/></svg>PDF standart yazı tipleri <b>ğ ş ı İ</b> glifi içermez; bu harfler <b>g s i I</b> olarak basılır.</p>
 
@@ -482,6 +695,92 @@
           </div>
         </div>
       </div>
+
+      <!-- Mod 5: PDF Düzenleyici -->
+      <div class="pdf-mode" id="mode-pdf-edit">
+        <div class="grid grid--pdf">
+          <div class="stack">
+            <label class="drop drop--compact" id="peDrop" tabindex="0">
+              <input id="peInput" type="file" accept=".pdf" hidden>
+              <svg class="drop__frame" aria-hidden="true"><rect x="1" y="1" rx="22" ry="22"/></svg>
+              <span class="drop__icon"><svg class="ico"><use href="#i-pages"/></svg></span>
+              <span class="drop__title">PDF dosyasını bırak</span>
+              <span class="drop__hint">Ayır, sil, döndür, sıkıştır, filigran &amp; şifrele</span>
+            </label>
+            <div class="card settings">
+              <p class="card__label">PDF işlemi</p>
+              <label class="field"><span class="field__label">İşlem seç</span>
+                <select id="peAction" class="select">
+                  <option value="compress">PDF Sıkıştır (Optimize)</option>
+                  <option value="split_pages">Tüm Sayfaları Ayır (ZIP)</option>
+                  <option value="extract">Sayfa Çıkar (Örn: 1-3, 5 veya tek/çift)</option>
+                  <option value="delete">Sayfa Sil</option>
+                  <option value="rotate">Sayfa Döndür</option>
+                  <option value="reverse">Sayfa Sırasını Ters Çevir</option>
+                  <option value="watermark">Filigran Ekle</option>
+                  <option value="page_numbers">Sayfa Numarası Ekle</option>
+                  <option value="strip_metadata">Meta Veriyi Temizle</option>
+                  <option value="protect">Parola ile Şifrele (AES-256)</option>
+                  <option value="unlock">Parola Kilidini Aç</option>
+                </select>
+              </label>
+              <label class="field" id="pePagesWrap" hidden><span class="field__label">Sayfa aralığı</span>
+                <input id="pePages" class="input" type="text" placeholder="Örn: 1-3, 5 veya tek / çift"></label>
+              <label class="field" id="peAngleWrap" hidden><span class="field__label">Döndürme açısı</span>
+                <select id="peAngle" class="select"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+              <label class="field" id="peTextWrap" hidden><span class="field__label">Filigran metni</span>
+                <input id="peText" class="input" type="text" value="MISACON"></label>
+              <label class="field" id="peNewPassWrap" hidden><span class="field__label">Yeni parola</span>
+                <input id="peNewPassword" class="input" type="password" placeholder="PDF parolası"></label>
+              <label class="field"><span class="field__label">Mevcut parola (varsa)</span>
+                <input id="pePassword" class="input" type="password" placeholder="Şifreli PDF ise girin"></label>
+              <button class="btn btn--accent btn--block" id="peRunBtn" type="button" disabled><span class="btn__label">İşlemi Uygula ve İndir</span><svg class="ico"><use href="#i-download"/></svg></button>
+            </div>
+          </div>
+          <div class="desk">
+            <div class="desk__bar"><span class="file-badge" id="peBadge">PDF yok</span><span class="desk__meta" id="peMeta"></span></div>
+            <div id="peInfoBox"><p class="muted">Soldan bir PDF yüklediğinizde sayfa sayısı, kelime sayısı, görsel sayısı ve meta veriler burada listelenir.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mod 6: PDF -> Görsel & Metin -->
+      <div class="pdf-mode" id="mode-pdf-export">
+        <div class="grid grid--pdf">
+          <div class="stack">
+            <label class="drop drop--compact" id="pxDrop" tabindex="0">
+              <input id="pxInput" type="file" accept=".pdf" hidden>
+              <svg class="drop__frame" aria-hidden="true"><rect x="1" y="1" rx="22" ry="22"/></svg>
+              <span class="drop__icon"><svg class="ico"><use href="#i-external"/></svg></span>
+              <span class="drop__title">PDF dosyasını bırak</span>
+              <span class="drop__hint">PNG · JPG · WEBP (ZIP) veya Metin / HTML çıkar</span>
+            </label>
+            <div class="card settings">
+              <p class="card__label">Dışa aktarma</p>
+              <label class="field"><span class="field__label">Çıktı türü</span>
+                <select id="pxMode" class="select">
+                  <option value="png">Görsele Çevir (PNG ZIP)</option>
+                  <option value="jpg">Görsele Çevir (JPG ZIP)</option>
+                  <option value="webp">Görsele Çevir (WEBP ZIP)</option>
+                  <option value="text">Metin Çıkar (TXT)</option>
+                  <option value="html">HTML Olarak Çıkar</option>
+                </select>
+              </label>
+              <label class="field" id="pxDpiWrap"><span class="field__label">Çözünürlük (DPI)</span>
+                <select id="pxDpi" class="select"><option value="100">100 DPI (Hızlı)</option><option value="150" selected>150 DPI (Standart)</option><option value="220">220 DPI (Yüksek)</option></select>
+              </label>
+              <button class="btn btn--accent btn--block" id="pxRunBtn" type="button" disabled><span class="btn__label">Dönüştür / Çıkar</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+          <div class="desk">
+            <div class="desk__bar">
+              <span class="file-badge" id="pxBadge">PDF yok</span>
+              <div class="desk__actions"><button class="btn btn--ghost btn--sm" id="pxCopyBtn" type="button" disabled><svg class="ico"><use href="#i-copy"/></svg><span>Metni Kopyala</span></button></div>
+            </div>
+            <textarea id="pxOutput" class="input input--mono" rows="16" readonly placeholder="Metin veya HTML çıkarıldığında burada görünür; görsel çıktıları otomatik ZIP olarak indirilir."></textarea>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ======================= 04 SES ======================= -->
@@ -532,12 +831,18 @@
       <div class="hero">
         <span class="hero__num" aria-hidden="true">05</span>
         <div>
-          <p class="eyebrow">Küçük ama sık lazım olanlar</p>
-          <h1 class="hero__title">Hızlı <em>Araçlar</em></h1>
-          <p class="hero__lede">QR kod, renk kodları ve Base64 görsel çözücü.</p>
+          <p class="eyebrow">Küçük ama sık lazım olanlar · ZIP · Hash · Şifreleme</p>
+          <h1 class="hero__title">Hızlı &amp; Dosya <em>Araçları</em></h1>
+          <p class="hero__lede">QR kod, renk kodları, Base64 çözücü, ZIP arşivi, SHA-256 hash ve AES-256 dosya şifreleme.</p>
         </div>
       </div>
 
+      <div class="modes" role="tablist" aria-label="Araç modu">
+        <button class="mode-btn active" data-tool-mode="quick" type="button"><svg class="ico"><use href="#i-spark"/></svg><span><b>Hızlı Araçlar</b><small>QR, Renk, Base64</small></span></button>
+        <button class="mode-btn" data-tool-mode="files" type="button"><svg class="ico"><use href="#i-zip"/></svg><span><b>Dosya Araçları</b><small>ZIP, Hash, Şifre, Karşılaştır</small></span></button>
+      </div>
+
+      <div class="tool-mode active" id="tool-mode-quick">
       <div class="grid grid--tools">
         <div class="card tool">
           <div class="tool__head"><span class="tool__ico"><svg class="ico"><use href="#i-qr"/></svg></span><div><h3>QR Kod Üretici</h3><p>Her tuşta yeniden çizilir · hata düzeltme H</p></div></div>
@@ -569,6 +874,61 @@
             <button class="btn btn--accent btn--sm" id="b64Decode" type="button"><span class="btn__label">Önizle &amp; Çöz</span><svg class="ico"><use href="#i-arrow"/></svg></button>
           </div>
           <div class="b64-preview" id="b64Preview"><span class="b64-preview__empty">Önizleme burada görünür</span></div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Araç Mod 2: Dosya Araçları -->
+      <div class="tool-mode" id="tool-mode-files">
+        <div class="grid grid--tools">
+          <div class="card tool">
+            <div class="tool__head"><span class="tool__ico"><svg class="ico"><use href="#i-zip"/></svg></span><div><h3>ZIP Oluştur &amp; Aç</h3><p>Dosyaları sıkıştır veya .zip içeriğini çıkar</p></div></div>
+            <label class="drop drop--compact" id="zipDrop" tabindex="0">
+              <input id="zipInput" type="file" multiple hidden>
+              <svg class="drop__frame" aria-hidden="true"><rect x="1" y="1" rx="22" ry="22"/></svg>
+              <span class="drop__icon"><svg class="ico"><use href="#i-upload"/></svg></span>
+              <span class="drop__title">Dosyaları veya .zip bırak</span>
+            </label>
+            <div class="file-rows" id="zipList"><p class="muted">Henüz dosya seçilmedi.</p></div>
+            <div class="tool__actions">
+              <button class="btn btn--ghost btn--sm" id="zipClearBtn" type="button">Temizle</button>
+              <button class="btn btn--accent btn--sm" id="zipMakeBtn" type="button" disabled><span class="btn__label">ZIP Oluştur</span></button>
+            </div>
+          </div>
+
+          <div class="card tool">
+            <div class="tool__head"><span class="tool__ico"><svg class="ico"><use href="#i-info"/></svg></span><div><h3>Dosya İnceleyici &amp; Hash</h3><p>Boyut, MIME ve SHA-256 / SHA-1 / SHA-512</p></div></div>
+            <label class="drop drop--compact" id="fiDrop" tabindex="0">
+              <input id="fiInput" type="file" hidden>
+              <svg class="drop__frame" aria-hidden="true"><rect x="1" y="1" rx="22" ry="22"/></svg>
+              <span class="drop__icon"><svg class="ico"><use href="#i-doc"/></svg></span>
+              <span class="drop__title">İncelenecek dosyayı bırak</span>
+            </label>
+            <div id="fiMeta"><p class="muted">Dosya seçildiğinde özet ve kriptografik hashler burada görünür.</p></div>
+          </div>
+
+          <div class="card tool">
+            <div class="tool__head"><span class="tool__ico"><svg class="ico"><use href="#i-code"/></svg></span><div><h3>AES-256 Şifrele &amp; Çöz</h3><p>Tamamen tarayıcıda (.menc)</p></div></div>
+            <label class="drop drop--compact" id="encDrop" tabindex="0">
+              <input id="encInput" type="file" hidden>
+              <svg class="drop__frame" aria-hidden="true"><rect x="1" y="1" rx="22" ry="22"/></svg>
+              <span class="drop__icon"><svg class="ico"><use href="#i-upload"/></svg></span>
+              <span class="drop__title">Dosya veya .menc bırak</span>
+            </label>
+            <p class="muted" id="encInfo">Dosya seçilmedi.</p>
+            <label class="field"><span class="field__label">Parola</span><input id="encPass" class="input" type="password" placeholder="Güçlü bir parola girin"></label>
+            <div class="tool__actions">
+              <button class="btn btn--accent btn--sm" id="encBtn" type="button" disabled><span class="btn__label">Şifrele</span></button>
+              <button class="btn btn--ghost btn--sm" id="decBtn" type="button" disabled>Şifre Çöz</button>
+            </div>
+          </div>
+
+          <div class="card tool">
+            <div class="tool__head"><span class="tool__ico"><svg class="ico"><use href="#i-merge"/></svg></span><div><h3>Dosya Karşılaştır</h3><p>İki dosyayı SHA-256 ve boyutla kıyasla</p></div></div>
+            <label class="field"><span class="field__label">1. Dosya</span><input id="cmpFileA" class="input" type="file"></label>
+            <label class="field"><span class="field__label">2. Dosya</span><input id="cmpFileB" class="input" type="file"></label>
+            <div id="cmpOut"><p class="muted">İki dosya seçin.</p></div>
+          </div>
         </div>
       </div>
     </section>
@@ -744,15 +1104,18 @@
 
 <div class="toasts" id="toastContainer" aria-live="polite"></div>
 
-<script src="{{ url_for('static', filename='libs/jszip.min.js') }}"></script>
-<script src="{{ url_for('static', filename='libs/jspdf.umd.min.js') }}"></script>
-<script src="{{ url_for('static', filename='libs/qrcode.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
-<script src="{{ url_for('static', filename='js/mediaDownloader.js') }}"></script>
-<script src="{{ url_for('static', filename='js/imageConverter.js') }}"></script>
-<script src="{{ url_for('static', filename='js/pdfConverter.js') }}"></script>
-<script src="{{ url_for('static', filename='js/audioExtractor.js') }}"></script>
-<script src="{{ url_for('static', filename='js/quickTools.js') }}"></script>
-<script src="{{ url_for('static', filename='js/workTracker.js') }}"></script>
+<script defer src="{{ url_for('static', filename='libs/jszip.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='libs/jspdf.umd.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='libs/qrcode.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/mediaDownloader.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/imageConverter.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/imageStudio.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/pdfConverter.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/pdfTools.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/audioExtractor.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/quickTools.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/fileTools.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/workTracker.js') }}"></script>
 </body>
 </html>

@@ -185,12 +185,20 @@
     applyTheme(next);
   });
 
-  // ---------------- Kart ışığı ----------------
+  // ---------------- Kart ışığı (rAF ile akıcı) ----------------
+  let glowRaf = 0;
+  let lastPointer = null;
   document.addEventListener('pointermove', (e) => {
     const card = e.target.closest?.('.card');
     if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    lastPointer = { card, x: e.clientX, y: e.clientY };
+    if (glowRaf) return;
+    glowRaf = requestAnimationFrame(() => {
+      glowRaf = 0;
+      if (!lastPointer) return;
+      const r = lastPointer.card.getBoundingClientRect();
+      lastPointer.card.style.setProperty('--mx', `${lastPointer.x - r.left}px`);
+      lastPointer.card.style.setProperty('--my', `${lastPointer.y - r.top}px`);
+    });
   }, { passive: true });
 })();

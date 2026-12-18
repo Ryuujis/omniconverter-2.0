@@ -1,0 +1,90 @@
+xMISACON STUDIO — EKLENEN ÖZELLİKLER VE KULLANILAN KÜTÜPHANELER (ÖZET)
+====================================================================
+
+1. KİCK VE TİKTOK VİDEO İNDİRME (MacBook / QuickTime Uyumlu)
+--------------------------------------------------------------------
+- Ne Eklendi:
+  * Kick (klip ve VOD) bağlantılarından video/ses ayrıştırma ve indirme.
+  * TikTok bağlantılarından filigransız MP4/ses indirme ve canlı oynatıcı.
+  * İndirilen .m3u8 (HLS) akışlarının MacBook QuickTime/Finder ile sorunsuz
+    açılması için standart ISO MP4 (faststart) konteynerine dönüştürülmesi.
+- Kullanılan Kütüphane / Araçlar:
+  * yt-dlp (medya ve HLS/m3u8 akışı çekme)
+  * imageio-ffmpeg (gömülü ffmpeg ikilisi ile MP4 remux ve +faststart)
+  * requests (TikWM API yedeği ve proxy akışı)
+- İlgili Dosyalar: app.py, requirements.txt, templates/index.html,
+  static/js/mediaDownloader.js, static/css/style.css
+
+2. ÇOKLU KULLANICI (haruka) VE VERİ İZOLASYONU
+--------------------------------------------------------------------
+- Ne Eklendi:
+  * haruka (şifre: haruka124) kullanıcısı eklendi.
+  * Çalışma Takibi (06) verileri kullanıcıya göre tamamen ayrıldı:
+    kirito -> saves/kirito_data.json, haruka -> saves/haruka_data.json.
+  * Aynı tarayıcıda hesap değişince karışmaması için localStorage anahtarı
+    kullanıcı adına göre ayrıldı.
+  * Tablo altı "GENEL TOPLAM" kutucuğu eklendi.
+- Kullanılan Kütüphane / Araçlar:
+  * Flask session, json, re, datetime (Python standart kütüphanesi)
+  * Tarayıcı localStorage API
+- İlgili Dosyalar: app.py, templates/index.html, static/js/workTracker.js
+
+3. LIGHT (KREM) / DARK TEMA MODU
+--------------------------------------------------------------------
+- Ne Eklendi:
+  * Göz yormayan krem rengi açık tema ([data-theme="cream"]) ve üst çubukta
+    Light / Dark geçiş düğmesi (giriş ekranı dahil, kalıcı tercih).
+  * Açık modda sekme sayılarının (01-06) ve "Belge yok" rozetlerinin
+    okunabilirliği düzeltildi.
+- Kullanılan Kütüphane / Araçlar:
+  * CSS Değişkenleri (Custom Properties), localStorage API
+- İlgili Dosyalar: static/css/style.css, templates/index.html,
+  templates/login.html, static/js/app.js
+
+4. GÖRSEL STÜDYOSU: BOZMA, EFEKT, FİLİGRAN VE OCR
+--------------------------------------------------------------------
+- Ne Eklendi:
+  * Dönüştür & Boyutlandır: 90°/180°/270° döndürme ve yatay/dikey ayna.
+  * Görüntü Bozma & Efekt: Pikselleştirme, bulanıklaştırma, glitch (RGB
+    kaydırma), tarama çizgileri, gren, posterize, sanat filtreleri (eskiz,
+    kabartma, solarize, eşik, renk körlüğü) ve fareyle çizerek bölge sansürü.
+  * Filigran & Araçlar: Sosyal medya ölçü önayarları, çerçeve, metin
+    filigranı, EXIF temizleme ve baskın renk paleti çıkarma.
+  * Görsel -> Yazı (OCR): Fotoğraftaki Türkçe/İngilizce yazıyı okuyup
+    kopyalama ve .txt olarak indirme.
+- Kullanılan Kütüphane / Araçlar:
+  * Pillow (PIL - sunucu tarafı döndürme, çevirme, format dönüşümü)
+  * HTML5 Canvas 2D API (tarayıcı içi canlı efekt, bozma, sansür, filigran)
+  * macOS Apple Vision (bin/ocr_mac - Swift ile derlenmiş yerel OCR) /
+    sistemde varsa Tesseract fallback
+- İlgili Dosyalar: app.py, bin/ocr_mac, templates/index.html,
+  static/js/imageConverter.js, static/js/imageStudio.js
+
+5. GELİŞMİŞ PDF STÜDYOSU VE DOSYA ARAÇLARI
+--------------------------------------------------------------------
+- Ne Eklendi:
+  * PDF Düzenle: Sayfa/kelime/meta veri inceleme, sıkıştırma, sayfa ayırma
+    (ZIP), sayfa çıkarma/silme, döndürme, ters çevirme, filigran, sayfa
+    numarası, meta veri temizleme, AES-256 parola ekleme ve kilit açma.
+  * PDF -> Görsel/Metin: Sayfaları PNG/JPG/WEBP (ZIP) veya TXT/HTML çıkarma.
+  * Dosya Araçları (Sekme 05): ZIP oluşturma ve .zip içeriği açma, dosya
+    inceleyici & hash (SHA-256/SHA-1/SHA-512), tarayıcı içi AES-256-GCM
+    dosya şifreleme/çözme (.menc) ve iki dosya karşılaştırma.
+- Kullanılan Kütüphane / Araçlar:
+  * PyMuPDF (fitz) ve pypdf (sunucu tarafı PDF işleme)
+  * Pillow + zipfile (PDF sayfalarını görsele/ZIP'e çevirme)
+  * JSZip (tarayıcı içi ZIP oluşturma ve açma)
+  * Web Crypto API (SHA hash ve AES-256-GCM şifreleme/çözme)
+- İlgili Dosyalar: app.py, requirements.txt, templates/index.html,
+  static/js/pdfTools.js, static/js/fileTools.js
+
+6. ORTAM VE PERFORMANS İYİLEŞTİRMELERİ
+--------------------------------------------------------------------
+- Ne Eklendi:
+  * .env yüklemesi için python-dotenv kuruldu.
+  * Ağır SVG grain katmanı kaldırıldı, blur GPU katmanına alındı, scriptler
+    defer ile yüklendi ve fare efekti requestAnimationFrame ile akıcılaştı.
+- Kullanılan Kütüphane / Araçlar:
+  * python-dotenv, CSS contain/will-change, requestAnimationFrame
+- İlgili Dosyalar: requirements.txt, static/css/style.css,
+  static/js/app.js, templates/index.html

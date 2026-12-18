@@ -18,9 +18,15 @@ import requests
 from flask import Flask, Response, jsonify, redirect, render_template, request, send_file, session, url_for
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageOps
 except ImportError:  # pragma: no cover
     Image = None
+    ImageOps = None
+
+try:
+    import fitz  # PyMuPDF
+except ImportError:  # pragma: no cover
+    fitz = None
 
 try:
     import yt_dlp
@@ -740,6 +746,22 @@ def convert_image():
         scale = float(request.form.get('scale') or 1)
         img = Image.open(file.stream)
         img.load()
+        if ImageOps is not None:
+            img = ImageOps.exif_transpose(img)
+
+        rotate = int(float(request.form.get('rotate') or 0)) % 360
+        if rotate == 90:
+            img = img.transpose(Image.ROTATE_270)
+        elif rotate == 180:
+            img = img.transpose(Image.ROTATE_180)
+        elif rotate == 270:
+            img = img.transpose(Image.ROTATE_90)
+
+        flip = (request.form.get('flip') or 'none').lower()
+        if flip == 'h':
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        elif flip == 'v':
+            img = img.transpose(Image.FLIP_TOP_BOTTOM)
 
         if 0.05 < scale <= 4.0 and scale != 1:
             w = max(1, round(img.width * scale))
@@ -775,6 +797,340 @@ def convert_image():
                          download_name=f'{base}_converted.{ext}')
     except Exception as exc:
         return jsonify({'error': f'Görsel dönüştürme başarısız: {exc}'}), 500
+
+
+@app.route('/api/image/ocr', methods=['POST'])
+def image_ocr():
+    file = request.files.get('file')
+    if not file:
+        return jsonify({'error': 'Görsel yüklenmedi.'}), 400
+    if Image is None:
+        return jsonify({'error': 'OCR için Pillow gerekli.'}), 500
+    tmp_path = None
+    try:
+        img = Image.open(file.stream)
+        img.load()
+        if ImageOps is not None:
+            img = ImageOps.exif_transpose(img)
+        if img.mode not in ('RGB', 'RGBA'):
+            img = img.convert('RGB')
+        with tempfile.NamedTemporaryFile(suffix='.png', delete=False) as tf:
+            tmp_path = tf.name
+        img.save(tmp_path, format='PNG')
+
+        ocr_mac = os.path.join(BASE_DIR, 'bin', 'ocr_mac')
+        text = ''
+        if os.path.exists(ocr_mac):
+            res = subprocess.run([ocr_mac, tmp_path], capture_output=True, text=True, timeout=60)
+            if res.returncode != 0:
+                raise RuntimeError(res.stderr.strip() or 'macOS OCR hatası')
+            text = res.stdout.strip()
+        elif shutil.which('tesseract'):
+            res = subprocess.run(['tesseract', tmp_path, 'stdout', '-l', 'tur+eng'], capture_output=True, text=True, timeout=60)
+            if res.returncode != 0:
+                raise RuntimeError(res.stderr.strip() or 'Tesseract OCR hatası')
+            text = res.stdout.strip()
+        else:
+            return jsonify({'error': 'Sistemde OCR motoru bulunamadı.'}), 500
+
+        return jsonify({
+            'success': True,
+            'text': text,
+            'lines': len([l for l in text.splitlines() if l.strip()]),
+            'chars': len(text),
+        })
+    except Exception as exc:
+        return jsonify({'error': f'Metin okunamadı: {exc}'}), 500
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except Exception:
+                pass
+
+
+# --------------------------------------------------------------------------
+# PDF Araçları (PyMuPDF / fitz)
+# --------------------------------------------------------------------------
+def _parse_page_ranges(spec, total_pages):
+    """'1-3, 5, 7-9' biçimindeki 1-tabanlı sayfa aralığını 0-tabanlı indeks listesine çevirir."""
+    spec = (spec or '').strip().lower()
+    if not spec:
+        return list(range(total_pages))
+    if spec in ('odd', 'tek'):
+        return [i for i in range(total_pages) if (i + 1) % 2 == 1]
+    if spec in ('even', 'cift', 'çift'):
+        return [i for i in range(total_pages) if (i + 1) % 2 == 0]
+    pages = []
+    seen = set()
+    for part in spec.split(','):
+        part = part.strip()
+        if not part:
+            continue
+        if '-' in part:
+            a_s, b_s = part.split('-', 1)
+            try:
+                a, b = int(a_s.strip()), int(b_s.strip())
+            except ValueError:
+                continue
+            step = 1 if a <= b else -1
+            for p in range(a, b + step, step):
+                idx = p - 1
+                if 0 <= idx < total_pages and idx not in seen:
+                    seen.add(idx)
+                    pages.append(idx)
+        else:
+            try:
+                idx = int(part) - 1
+            except ValueError:
+                continue
+            if 0 <= idx < total_pages and idx not in seen:
+                seen.add(idx)
+                pages.append(idx)
+    return pages
+
+
+@app.route('/api/pdf/inspect', methods=['POST'])
+def pdf_inspect():
+    if fitz is None:
+        return jsonify({'error': 'PDF araçları için PyMuPDF gerekli.'}), 500
+    file = request.files.get('file')
+    if not file:
+        return jsonify({'error': 'PDF dosyası yüklenmedi.'}), 400
+    raw = file.read()
+    password = request.form.get('password') or ''
+    try:
+        doc = fitz.open(stream=raw, filetype='pdf')
+        needs_pass = doc.needs_pass
+        if needs_pass:
+            if not password or not doc.authenticate(password):
+                return jsonify({
+                    'success': True,
+                    'encrypted': True,
+                    'locked': True,
+                    'size': len(raw),
+                    'filename': file.filename or 'belge.pdf',
+                })
+        words = 0
+        chars = 0
+        images_count = 0
+        for page in doc:
+            txt = page.get_text('text') or ''
+            words += len(txt.split())
+            chars += len(txt)
+            images_count += len(page.get_images(full=False))
+        first_rect = doc[0].rect if len(doc) > 0 else None
+        meta = doc.metadata or {}
+        info = {
+            'success': True,
+            'encrypted': needs_pass,
+            'locked': False,
+            'filename': file.filename or 'belge.pdf',
+            'size': len(raw),
+            'pages': len(doc),
+            'word_count': words,
+            'char_count': chars,
+            'images_count': images_count,
+            'dimensions': f'{round(first_rect.width)} × {round(first_rect.height)} pt' if first_rect else '-',
+            'metadata': {k: v for k, v in meta.items() if v},
+        }
+        doc.close()
+        return jsonify(info)
+    except Exception as exc:
+        return jsonify({'error': f'PDF incelenemedi: {exc}'}), 500
+
+
+@app.route('/api/pdf/process', methods=['POST'])
+def pdf_process():
+    if fitz is None:
+        return jsonify({'error': 'PDF araçları için PyMuPDF gerekli.'}), 500
+    file = request.files.get('file')
+    if not file:
+        return jsonify({'error': 'PDF dosyası yüklenmedi.'}), 400
+    action = (request.form.get('action') or '').strip()
+    raw = file.read()
+    base = os.path.splitext(file.filename or 'belge')[0]
+    password = request.form.get('password') or ''
+
+    try:
+        doc = fitz.open(stream=raw, filetype='pdf')
+        if doc.needs_pass:
+            if not password or not doc.authenticate(password):
+                doc.close()
+                return jsonify({'error': 'PDF parola korumalı. Doğru parolayı girin.'}), 400
+
+        total = len(doc)
+        pages_spec = request.form.get('pages') or ''
+
+        if action == 'to_text':
+            parts = [f'--- Sayfa {i + 1} ---\n{doc[i].get_text("text")}' for i in range(total)]
+            text = '\n\n'.join(parts).strip()
+            doc.close()
+            return jsonify({'success': True, 'text': text, 'pages': total})
+
+        if action == 'to_html':
+            parts = [doc[i].get_text('html') for i in range(total)]
+            html_out = '<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>' + base + '</title></head><body>' + '\n<hr>\n'.join(parts) + '</body></html>'
+            doc.close()
+            return jsonify({'success': True, 'html': html_out, 'pages': total})
+
+        if action == 'to_images':
+            img_fmt = (request.form.get('img_format') or 'png').lower()
+            if img_fmt not in ('png', 'jpg', 'jpeg', 'webp'):
+                img_fmt = 'png'
+            dpi = max(72, min(300, int(float(request.form.get('dpi') or 150))))
+            zoom = dpi / 72.0
+            mat = fitz.Matrix(zoom, zoom)
+            indices = _parse_page_ranges(pages_spec, total) or list(range(total))
+            zbuf = io.BytesIO()
+            with zipfile.ZipFile(zbuf, 'w', zipfile.ZIP_DEFLATED) as zf:
+                for idx in indices:
+                    pix = doc[idx].get_pixmap(matrix=mat, alpha=False)
+                    if img_fmt in ('jpg', 'jpeg') and Image is not None:
+                        im = Image.frombytes('RGB', [pix.width, pix.height], pix.samples)
+                        ibuf = io.BytesIO()
+                        im.save(ibuf, format='JPEG', quality=90, optimize=True)
+                        zf.writestr(f'{base}_sayfa_{idx + 1}.jpg', ibuf.getvalue())
+                    elif img_fmt == 'webp' and Image is not None:
+                        im = Image.frombytes('RGB', [pix.width, pix.height], pix.samples)
+                        ibuf = io.BytesIO()
+                        im.save(ibuf, format='WEBP', quality=90)
+                        zf.writestr(f'{base}_sayfa_{idx + 1}.webp', ibuf.getvalue())
+                    else:
+                        zf.writestr(f'{base}_sayfa_{idx + 1}.png', pix.tobytes('png'))
+            doc.close()
+            zbuf.seek(0)
+            return send_file(zbuf, mimetype='application/zip', as_attachment=True,
+                             download_name=f'{base}_gorseller.zip')
+
+        if action == 'split_pages':
+            zbuf = io.BytesIO()
+            with zipfile.ZipFile(zbuf, 'w', zipfile.ZIP_DEFLATED) as zf:
+                for i in range(total):
+                    out_doc = fitz.open()
+                    out_doc.insert_pdf(doc, from_page=i, to_page=i)
+                    zf.writestr(f'{base}_sayfa_{i + 1}.pdf', out_doc.tobytes(deflate=True))
+                    out_doc.close()
+            doc.close()
+            zbuf.seek(0)
+            return send_file(zbuf, mimetype='application/zip', as_attachment=True,
+                             download_name=f'{base}_sayfalar.zip')
+
+        if action == 'extract':
+            indices = _parse_page_ranges(pages_spec, total)
+            if not indices:
+                doc.close()
+                return jsonify({'error': 'Geçerli bir sayfa aralığı girin (örn: 1-3, 5).'}), 400
+            out_doc = fitz.open()
+            for idx in indices:
+                out_doc.insert_pdf(doc, from_page=idx, to_page=idx)
+            data = out_doc.tobytes(deflate=True, garbage=3)
+            out_doc.close()
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_secili.pdf')
+
+        if action == 'delete':
+            to_del = set(_parse_page_ranges(pages_spec, total))
+            keep = [i for i in range(total) if i not in to_del]
+            if not keep:
+                doc.close()
+                return jsonify({'error': 'Tüm sayfalar silinemez; en az 1 sayfa kalmalı.'}), 400
+            out_doc = fitz.open()
+            for idx in keep:
+                out_doc.insert_pdf(doc, from_page=idx, to_page=idx)
+            data = out_doc.tobytes(deflate=True, garbage=3)
+            out_doc.close()
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_duzenlenmis.pdf')
+
+        if action == 'rotate':
+            angle = int(float(request.form.get('angle') or 90)) % 360
+            indices = _parse_page_ranges(pages_spec, total)
+            for idx in indices:
+                page = doc[idx]
+                page.set_rotation((page.rotation + angle) % 360)
+            data = doc.tobytes(deflate=True)
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_dondurulmus.pdf')
+
+        if action == 'reverse':
+            out_doc = fitz.open()
+            for idx in range(total - 1, -1, -1):
+                out_doc.insert_pdf(doc, from_page=idx, to_page=idx)
+            data = out_doc.tobytes(deflate=True, garbage=3)
+            out_doc.close()
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_ters.pdf')
+
+        if action == 'compress':
+            data = doc.tobytes(garbage=4, deflate=True, clean=True)
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_sikistirilmis.pdf')
+
+        if action == 'strip_metadata':
+            doc.set_metadata({})
+            data = doc.tobytes(garbage=4, deflate=True)
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_temiz.pdf')
+
+        if action == 'watermark':
+            wm_text = (request.form.get('text') or 'MISACON').strip()
+            for page in doc:
+                r = page.rect
+                page.insert_text(
+                    fitz.Point(r.width * 0.15, r.height * 0.52),
+                    wm_text,
+                    fontsize=max(24, min(64, r.width / 10)),
+                    color=(0.75, 0.25, 0.18),
+                    overlay=True,
+                )
+            data = doc.tobytes(deflate=True)
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_filigranli.pdf')
+
+        if action == 'page_numbers':
+            for i, page in enumerate(doc):
+                r = page.rect
+                page.insert_text(
+                    fitz.Point(r.width / 2 - 14, r.height - 22),
+                    f'{i + 1} / {total}',
+                    fontsize=10,
+                    color=(0.35, 0.35, 0.35),
+                    overlay=True,
+                )
+            data = doc.tobytes(deflate=True)
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_numarali.pdf')
+
+        if action == 'protect':
+            new_pass = request.form.get('new_password') or ''
+            if not new_pass:
+                doc.close()
+                return jsonify({'error': 'Yeni parola boş olamaz.'}), 400
+            perm = fitz.PDF_PERM_PRINT | fitz.PDF_PERM_COPY | fitz.PDF_PERM_ACCESSIBILITY
+            data = doc.tobytes(encryption=fitz.PDF_ENCRYPT_AES_256, user_pw=new_pass, owner_pw=new_pass, permissions=perm)
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_sifreli.pdf')
+
+        if action == 'unlock':
+            data = doc.tobytes(encryption=fitz.PDF_ENCRYPT_NONE, deflate=True)
+            doc.close()
+            return send_file(io.BytesIO(data), mimetype='application/pdf', as_attachment=True,
+                             download_name=f'{base}_kilitsiz.pdf')
+
+        doc.close()
+        return jsonify({'error': f'Bilinmeyen PDF işlemi: {action}'}), 400
+    except Exception as exc:
+        return jsonify({'error': f'PDF işlemi başarısız: {exc}'}), 500
 
 
 # --------------------------------------------------------------------------
