@@ -270,9 +270,9 @@
   }
 
   // ---------------------------------------------------------------- mod geçişi
-  document.querySelectorAll('.mode-btn').forEach((btn) => btn.addEventListener('click', () => {
-    document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
-    document.querySelectorAll('.pdf-mode').forEach((m) => m.classList.toggle('active', m.id === `mode-${btn.dataset.mode}`));
+  document.querySelectorAll('#tab-pdf .mode-btn').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('#tab-pdf .mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#tab-pdf .pdf-mode').forEach((m) => m.classList.toggle('active', m.id === `mode-${btn.dataset.mode}`));
   }));
 
   // ================================================================ MOD 1

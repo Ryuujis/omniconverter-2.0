@@ -127,8 +127,8 @@ kbd {
 /* Kenar çubuğu */
 .rail {
   position: sticky; top: 0; height: 100vh;
-  display: flex; flex-direction: column; gap: 36px;
-  padding: 30px 20px 26px;
+  display: flex; flex-direction: column; gap: 20px;
+  padding: 24px 18px 20px;
   border-right: 1px solid var(--line);
   background: linear-gradient(180deg, rgba(14,14,17,.82), rgba(9,9,11,.65));
   backdrop-filter: blur(18px);
@@ -144,13 +144,14 @@ kbd {
 .brand__sub em { color: var(--muted); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav { display: flex; flex-direction: column; gap: 3px; flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; }
 .tab-btn {
   position: relative;
-  display: grid; grid-template-columns: 26px 22px 1fr; align-items: center; gap: 10px;
-  padding: 12px 12px; border: 0; border-radius: 14px;
+  display: grid; grid-template-columns: 24px 20px 1fr; align-items: center; gap: 9px;
+  padding: 9px 10px; border: 0; border-radius: 12px;
   background: transparent; text-align: left; color: var(--ink-2);
-  transition: background .3s var(--ease), color .3s var(--ease);
+  transition: background .25s var(--ease), color .25s var(--ease);
+  flex-shrink: 0;
 }
 .tab-btn__num { font: 500 11px/1 var(--mono); color: var(--faint); transition: color .3s; }
 .tab-btn__txt { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
@@ -1581,9 +1582,11 @@ kbd {
    Ek Stüdyo Modları (Görsel Bozma, PDF Düzenle, Dosya Araçları)
    ========================================================================== */
 .img-mode,
-.tool-mode { display: none; }
+.tool-mode,
+.text-mode { display: none; }
 .img-mode.active,
-.tool-mode.active { display: block; animation: rise .5s var(--ease) both; }
+.tool-mode.active,
+.text-mode.active { display: block; animation: rise .5s var(--ease) both; }
 
 .canvas-stage {
   display: grid;
@@ -1670,3 +1673,53 @@ kbd {
 }
 .cmp-badge.is-same { color: var(--ok); background: rgba(143, 227, 173, .1); border-color: rgba(143, 227, 173, .3); }
 .cmp-badge.is-diff { color: var(--warn); background: rgba(255, 181, 71, .1); border-color: rgba(255, 181, 71, .3); }
+
+/* Genişletilmiş Araç Stüdyosu (07–12) */
+.kit-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.kit-search { max-width: 340px; }
+.kit-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.kit-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--card);
+  color: var(--ink-2);
+  font: 600 12.5px/1 var(--sans);
+  transition: all .2s var(--ease);
+}
+.kit-pill:hover { color: var(--ink); border-color: var(--line-3); background: var(--card-2); }
+.kit-pill.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+
+.kit-stage { padding: 22px; }
+.kit-stage__head { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.kit-stage__title { margin: 0 0 4px; font-size: 18px; font-weight: 700; color: var(--ink); }
+.kit-stage__desc { font-size: 13px; }
+.kit-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.kit-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.kit-diff {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font: 12px/1.6 var(--mono);
+  white-space: pre-wrap;
+  max-height: 260px;
+  overflow: auto;
+}
+.diff-add { background: rgba(143, 227, 173, .16); color: var(--ok); padding: 0 4px; }
+.diff-del { background: rgba(255, 107, 107, .16); color: var(--bad); padding: 0 4px; }
+.kit-md-prev {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  min-height: 210px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.kit-md-prev code { font: 12px var(--mono); padding: 2px 5px; border-radius: 5px; background: var(--card-2); }

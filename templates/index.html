@@ -108,6 +108,36 @@
         <svg class="ico"><use href="#i-wave"/></svg>
         <span class="tab-btn__txt"><b>Çalışma Takibi</b><small>4 Hafta · Süre</small></span>
       </button>
+      <button class="tab-btn" role="tab" data-tab="kit-text" aria-selected="false">
+        <span class="tab-btn__num">07</span>
+        <svg class="ico"><use href="#i-text"/></svg>
+        <span class="tab-btn__txt"><b>Metin Araçları</b><small>Sayaç · Biçim · Diff</small></span>
+      </button>
+      <button class="tab-btn" role="tab" data-tab="kit-data" aria-selected="false">
+        <span class="tab-btn__num">08</span>
+        <svg class="ico"><use href="#i-pages"/></svg>
+        <span class="tab-btn__txt"><b>Veri &amp; JSON</b><small>JSON · CSV · JWT</small></span>
+      </button>
+      <button class="tab-btn" role="tab" data-tab="kit-dev" aria-selected="false">
+        <span class="tab-btn__num">09</span>
+        <svg class="ico"><use href="#i-code"/></svg>
+        <span class="tab-btn__txt"><b>Geliştirici</b><small>Regex · UUID · Hash</small></span>
+      </button>
+      <button class="tab-btn" role="tab" data-tab="kit-design" aria-selected="false">
+        <span class="tab-btn__num">10</span>
+        <svg class="ico"><use href="#i-palette"/></svg>
+        <span class="tab-btn__txt"><b>Tasarım</b><small>Gradient · Gölge · WCAG</small></span>
+      </button>
+      <button class="tab-btn" role="tab" data-tab="kit-security" aria-selected="false">
+        <span class="tab-btn__num">11</span>
+        <svg class="ico"><use href="#i-info"/></svg>
+        <span class="tab-btn__txt"><b>Güvenlik</b><small>Parola · Token · HMAC</small></span>
+      </button>
+      <button class="tab-btn" role="tab" data-tab="kit-utils" aria-selected="false">
+        <span class="tab-btn__num">12</span>
+        <svg class="ico"><use href="#i-spark"/></svg>
+        <span class="tab-btn__txt"><b>Yardımcı &amp; Hesap</b><small>Birim · KDV · Pomodoro</small></span>
+      </button>
     </nav>
 
     <div class="rail__foot">
@@ -1095,6 +1125,89 @@
       </form>
     </dialog>
 
+    <!-- ======================= 07 METİN ======================= -->
+    <section class="tab-pane" id="tab-kit-text" role="tabpanel" data-title="Metin Araçları">
+      <div class="hero">
+        <span class="hero__num" aria-hidden="true">07</span>
+        <div>
+          <p class="eyebrow">Sayaç · Satır · Diff · Markdown · ConvertCase</p>
+          <h1 class="hero__title">Metin <em>Araçları</em></h1>
+          <p class="hero__lede">Genel metin düzenleme araçları ve ConvertCase harf/stil dönüştürücüleri ayrı sekmelerde.</p>
+        </div>
+      </div>
+      <div class="modes" role="tablist" aria-label="Metin modu">
+        <button class="mode-btn active" data-text-mode="general" type="button"><svg class="ico"><use href="#i-text"/></svg><span><b>Genel Metin</b><small>Sayaç, satır, diff, Markdown</small></span></button>
+        <button class="mode-btn" data-text-mode="convertcase" type="button"><svg class="ico"><use href="#i-spark"/></svg><span><b>ConvertCase</b><small>Harf, süslü yazı, Mors, binary</small></span></button>
+      </div>
+      <div class="text-mode active" id="text-mode-general"><div id="host-kit-text"></div></div>
+      <div class="text-mode" id="text-mode-convertcase"><div id="host-kit-convertcase"></div></div>
+    </section>
+
+    <!-- ======================= 08 VERİ & JSON ======================= -->
+    <section class="tab-pane" id="tab-kit-data" role="tabpanel" data-title="Veri &amp; JSON">
+      <div class="hero">
+        <span class="hero__num" aria-hidden="true">08</span>
+        <div>
+          <p class="eyebrow">JSON · CSV · Base64 · URL · JWT · Timestamp</p>
+          <h1 class="hero__title">Veri &amp; <em>JSON</em></h1>
+          <p class="hero__lede">JSON biçimlendirme, CSV dönüşümü, Base64/URL kodlama, JWT ve Unix zaman damgası çözümleyici.</p>
+        </div>
+      </div>
+      <div id="host-kit-data"></div>
+    </section>
+
+    <!-- ======================= 09 GELİŞTİRİCİ ======================= -->
+    <section class="tab-pane" id="tab-kit-dev" role="tabpanel" data-title="Geliştirici Araçları">
+      <div class="hero">
+        <span class="hero__num" aria-hidden="true">09</span>
+        <div>
+          <p class="eyebrow">Regex · UUID · Hash · Minify · Taban · HTTP</p>
+          <h1 class="hero__title">Geliştirici <em>Araçları</em></h1>
+          <p class="hero__lede">Regex test, UUID/NanoID, SHA hash, CSS/HTML küçültme, sayı tabanı ve HTTP durum kodları.</p>
+        </div>
+      </div>
+      <div id="host-kit-dev"></div>
+    </section>
+
+    <!-- ======================= 10 TASARIM ======================= -->
+    <section class="tab-pane" id="tab-kit-design" role="tabpanel" data-title="Tasarım Araçları">
+      <div class="hero">
+        <span class="hero__num" aria-hidden="true">10</span>
+        <div>
+          <p class="eyebrow">Gradient · Box-Shadow · WCAG · Border-Radius</p>
+          <h1 class="hero__title">Tasarım <em>Araçları</em></h1>
+          <p class="hero__lede">Canlı CSS gradient, gölge, köşe yuvarlama oluşturucular ve WCAG kontrast denetleyici.</p>
+        </div>
+      </div>
+      <div id="host-kit-design"></div>
+    </section>
+
+    <!-- ======================= 11 GÜVENLİK ======================= -->
+    <section class="tab-pane" id="tab-kit-security" role="tabpanel" data-title="Güvenlik Araçları">
+      <div class="hero">
+        <span class="hero__num" aria-hidden="true">11</span>
+        <div>
+          <p class="eyebrow">Parola · API Token · HMAC</p>
+          <h1 class="hero__title">Güvenlik <em>Araçları</em></h1>
+          <p class="hero__lede">Tarayıcı içinde kriptografik güçlü parola, API anahtarı ve HMAC-SHA imzalama.</p>
+        </div>
+      </div>
+      <div id="host-kit-security"></div>
+    </section>
+
+    <!-- ======================= 12 YARDIMCI ======================= -->
+    <section class="tab-pane" id="tab-kit-utils" role="tabpanel" data-title="Yardımcı &amp; Hesap Araçları">
+      <div class="hero">
+        <span class="hero__num" aria-hidden="true">12</span>
+        <div>
+          <p class="eyebrow">Birim · KDV · Tarih · Pomodoro · Kredi · Saat</p>
+          <h1 class="hero__title">Yardımcı &amp; <em>Hesap</em></h1>
+          <p class="hero__lede">Birim dönüştürücü, yüzde/KDV, tarih farkı, Pomodoro sayacı, kredi taksit ve dünya saatleri.</p>
+        </div>
+      </div>
+      <div id="host-kit-utils"></div>
+    </section>
+
     <footer class="colophon">
       <span>Misacon Studio</span>
       <span>Yerel · Çevrimdışı öncelikli · 100 MB yükleme sınırı</span>
@@ -1116,6 +1229,7 @@
 <script defer src="{{ url_for('static', filename='js/audioExtractor.js') }}"></script>
 <script defer src="{{ url_for('static', filename='js/quickTools.js') }}"></script>
 <script defer src="{{ url_for('static', filename='js/fileTools.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/kitStudio.js') }}"></script>
 <script defer src="{{ url_for('static', filename='js/workTracker.js') }}"></script>
 </body>
 </html>
