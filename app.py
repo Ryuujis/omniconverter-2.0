@@ -185,7 +185,23 @@ def youtube_id(url):
     return None
 
 
+def _find_ytdlp_bin():
+    local_bin = os.path.join(BASE_DIR, 'bin', 'yt-dlp')
+    if os.path.isfile(local_bin) and os.access(local_bin, os.X_OK):
+        return local_bin
+    return shutil.which('yt-dlp')
+
+
 def ytdlp_extract(url, extra=None):
+    ytdlp_bin = _find_ytdlp_bin()
+    if ytdlp_bin:
+        cmd = [ytdlp_bin, '-J', '--no-playlist', '--no-warnings', '--socket-timeout', '12', url]
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=35)
+            if res.returncode == 0 and res.stdout.strip():
+                return json.loads(res.stdout)
+        except Exception:
+            pass
     if yt_dlp is None:
         return None
     opts = {
@@ -221,6 +237,10 @@ def best_direct_url(info):
 
 
 def height_label(h):
+    if h and h >= 2160:
+        return '2160p', '4K 2160p'
+    if h and h >= 1440:
+        return '1440p', '2K 1440p'
     if h and h >= 1080:
         return '1080p', '1080p Full HD'
     if h and h >= 720:
@@ -229,8 +249,10 @@ def height_label(h):
         return '480p', '480p SD'
     if h and h >= 360:
         return '360p', '360p Standart'
+    if h and h >= 240:
+        return '240p', '240p'
     if h and h > 0:
-        return '240p', f'{h}p'
+        return '144p', f'{h}p'
     return 'audio', 'MP3 / Ses'
 
 
@@ -342,13 +364,9 @@ def analyze_youtube(url, data):
     except Exception:
         pass
 
-    info = ytdlp_extract(url, {'extractor_args': {'youtube': {'player_client': ['web', 'mweb']}}})
-    if not info or not any('manifest' not in (f.get('url') or 'manifest')
-                           and (f.get('acodec') or 'none') != 'none'
-                           for f in info.get('formats') or []):
-        # web/mweb istemcileri PO token isteyince boş döner; yt-dlp'nin varsayılan istemcileri
-        # yalnız ses verir, android_vr sesli MP4 akışını ekler.
-        info = ytdlp_extract(url, {'extractor_args': {'youtube': {'player_client': ['default', 'android_vr']}}}) or info
+    info = ytdlp_extract(url, {'extractor_args': {'youtube': {'player_client': ['android', 'android_vr', 'default']}}})
+    if not info:
+        info = ytdlp_extract(url, {'extractor_args': {'youtube': {'player_client': ['web', 'mweb']}}})
     if not info:
         return
     data['title'] = info.get('title') or data['title']
@@ -357,36 +375,82 @@ def analyze_youtube(url, data):
     if info.get('thumbnail'):
         data['thumbnail'] = info['thumbnail']
 
-    seen_heights, seen_audio = set(), set()
-    video, audio = [], []
+    by_height = {}
+    seen_audio = set()
+    audio = []
+    direct_muxed = ''
+
     for f in info.get('formats') or []:
         furl = f.get('url') or ''
         if not furl or 'manifest' in furl:
             continue
-        vcodec, acodec = f.get('vcodec') or 'none', f.get('acodec') or 'none'
+        vcodec, acodec = (f.get('vcodec') or 'none'), (f.get('acodec') or 'none')
         size = f.get('filesize') or f.get('filesize_approx') or 0
-        h = f.get('height') or 0
-        if vcodec != 'none' and acodec != 'none':
-            if h in seen_heights:
+        h = int(f.get('height') or 0)
+        fid = str(f.get('format_id') or '')
+
+        if vcodec != 'none' and h > 0:
+            is_h264 = ('avc' in vcodec.lower() or 'h264' in vcodec.lower())
+            has_audio = (acodec != 'none')
+            fps = int(f.get('fps') or 0)
+            tbr = float(f.get('tbr') or 0)
+            # MacBook/QuickTime uyumu için önce H.264 (avc1), sonra sesli tek dosya, sonra yüksek fps/bitrate
+            score = (1 if is_h264 else 0, 1 if has_audio else 0, fps, tbr)
+            prev = by_height.get(h)
+            if prev and prev[0] >= score:
                 continue
-            seen_heights.add(h)
-            tag, _ = height_label(h)
-            video.append({'id': f.get('format_id'), 'label': f'MP4 {h}p (Video + Ses)',
-                          'quality': h, 'quality_tag': tag, 'ext': f.get('ext') or 'mp4',
-                          'type': 'video', 'url': furl, 'filesize': size})
+            tag, nice = height_label(h)
+            fps_str = f' {fps}fps' if fps > 30 else ''
+            # Yükseklik bazlı seçici: istemci değişse bile tam çözünürlüğü + AAC sesi alır
+            dl_fmt = (
+                f'bestvideo[height<={h}][vcodec^=avc1]+bestaudio[ext=m4a]/'
+                f'bestvideo[height<={h}]+bestaudio/'
+                f'best[height<={h}]/best'
+            )
+            by_height[h] = (score, {
+                'id': dl_fmt,
+                'label': f'MP4 {nice}{fps_str} (Video + Ses)',
+                'quality': h,
+                'quality_tag': tag,
+                'ext': 'mp4',
+                'type': 'video',
+                'url': furl,
+                'source_url': url,
+                'filesize': size,
+            })
+            if has_audio and not direct_muxed:
+                direct_muxed = furl
         elif vcodec == 'none' and acodec != 'none':
             abr = int(f.get('abr') or 0)
+            ext = (f.get('ext') or 'm4a').lower()
+            is_m4a = (ext == 'm4a' or 'mp4a' in acodec.lower())
             key = f'audio_{abr}'
-            if key in seen_audio:
+            if key in seen_audio and not is_m4a:
                 continue
             seen_audio.add(key)
-            audio.append({'id': f.get('format_id'), 'label': f'Ses ({abr} kbps MP3/M4A)',
-                          'quality': 0, 'quality_tag': 'audio', 'ext': f.get('ext') or 'm4a',
-                          'type': 'audio', 'url': furl, 'filesize': size, 'abr': abr})
-    video.sort(key=lambda x: x['quality'], reverse=True)
+            audio = [a for a in audio if a.get('_key') != key]
+            audio.append({
+                'id': fid or 'bestaudio[ext=m4a]/bestaudio',
+                'label': f'Ses ({abr} kbps M4A)' if abr else 'Ses (M4A)',
+                'quality': 0,
+                'quality_tag': 'audio',
+                'ext': 'm4a',
+                'type': 'audio',
+                'url': furl,
+                'source_url': url,
+                'filesize': size,
+                'abr': abr,
+                '_key': key,
+            })
+
+    video = [item[1] for item in sorted(by_height.values(), key=lambda x: x[1]['quality'], reverse=True)]
     audio.sort(key=lambda x: x['abr'], reverse=True)
+    for a in audio:
+        a.pop('_key', None)
     data['formats'] = video + audio
-    if video:
+    if direct_muxed:
+        data['direct_video_url'] = direct_muxed
+    elif video:
         data['direct_video_url'] = video[0]['url']
 
 
@@ -562,19 +626,58 @@ def analyze_tiktok(url, data):
 
 
 def analyze_generic(url, data):
-    info = ytdlp_extract(url)
+    info = ytdlp_extract(url, {'socket_timeout': 10})
     if not info:
         return
     data['title'] = info.get('title') or ''
     data['thumbnail'] = info.get('thumbnail') or ''
     data['author'] = info.get('uploader') or ''
     data['duration'] = int(info.get('duration') or 0)
-    direct = best_direct_url(info)
-    if direct:
-        data['direct_video_url'] = direct
-        data['formats'].append({'id': 'hd', 'label': 'HD MP4 Video', 'quality': 720,
-                                'quality_tag': '720p', 'ext': 'mp4', 'type': 'video',
-                                'url': direct, 'filesize': 0})
+
+    by_height = {}
+    for f in info.get('formats') or []:
+        furl = f.get('url') or ''
+        if not furl:
+            continue
+        vcodec = f.get('vcodec') or ''
+        acodec = f.get('acodec') or ''
+        if vcodec == 'none':
+            continue
+        h = int(f.get('height') or 0)
+        if h <= 0:
+            continue
+        is_h264 = ('avc' in vcodec.lower() or 'h264' in vcodec.lower())
+        has_audio = (acodec not in ('', 'none'))
+        score = (1 if is_h264 else 0, 1 if has_audio else 0, float(f.get('tbr') or 0))
+        prev = by_height.get(h)
+        if prev and prev[0] >= score:
+            continue
+        fid = str(f.get('format_id') or '')
+        dl_fmt = fid if has_audio else f'{fid}+bestaudio[ext=m4a]/{fid}+bestaudio/{fid}'
+        tag, nice = height_label(h)
+        by_height[h] = (score, {
+            'id': dl_fmt or f'gen_{h}',
+            'label': f'MP4 {nice}',
+            'quality': h,
+            'quality_tag': tag,
+            'ext': 'mp4',
+            'type': 'video',
+            'url': furl,
+            'source_url': url,
+            'filesize': f.get('filesize') or f.get('filesize_approx') or 0,
+        })
+
+    videos = [item[1] for item in sorted(by_height.values(), key=lambda x: x[1]['quality'], reverse=True)]
+    if videos:
+        data['formats'].extend(videos)
+        data['direct_video_url'] = best_direct_url(info) or videos[0]['url']
+    else:
+        direct = best_direct_url(info)
+        if direct:
+            data['direct_video_url'] = direct
+            data['formats'].append({'id': 'hd', 'label': 'HD MP4 Video', 'quality': 720,
+                                    'quality_tag': '720p', 'ext': 'mp4', 'type': 'video',
+                                    'url': direct, 'filesize': 0})
 
 
 @app.route('/api/media-info', methods=['POST'])
@@ -612,37 +715,90 @@ def _find_ffmpeg():
         return None
 
 
+def _ensure_mac_compatible(ffmpeg_bin, in_path, tmpdir, want_audio=False):
+    """MacBook / QuickTime uyumlu çıktı üret (Video: H.264 + AAC MP4 faststart, Ses: AAC M4A)."""
+    if not ffmpeg_bin or not os.path.exists(in_path):
+        return in_path
+    probe = subprocess.run([ffmpeg_bin, '-i', in_path], capture_output=True, text=True)
+    info = (probe.stderr or '').lower()
+
+    if want_audio:
+        has_aac = 'audio: aac' in info
+        out_audio = os.path.join(tmpdir, 'mac_audio.m4a')
+        cmd = [ffmpeg_bin, '-y', '-i', in_path, '-vn',
+               '-c:a', 'copy' if has_aac else 'aac',
+               '-b:a', '192k', '-movflags', '+faststart', out_audio]
+        res = subprocess.run(cmd, capture_output=True)
+        if res.returncode == 0 and os.path.exists(out_audio) and os.path.getsize(out_audio) > 0:
+            return out_audio
+        return in_path
+
+    has_h264 = 'video: h264' in info
+    has_audio = 'audio:' in info
+    has_aac = 'audio: aac' in info
+    out_mp4 = os.path.join(tmpdir, 'mac_compatible.mp4')
+
+    cmd = [ffmpeg_bin, '-y', '-i', in_path]
+    if has_h264:
+        cmd += ['-c:v', 'copy']
+    else:
+        cmd += ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'veryfast', '-crf', '22']
+
+    if not has_audio:
+        cmd += ['-an']
+    elif has_aac:
+        cmd += ['-c:a', 'copy']
+    else:
+        cmd += ['-c:a', 'aac', '-b:a', '192k']
+
+    cmd += ['-movflags', '+faststart', out_mp4]
+    res = subprocess.run(cmd, capture_output=True)
+    if res.returncode == 0 and os.path.exists(out_mp4) and os.path.getsize(out_mp4) > 0:
+        return out_mp4
+    return in_path
+
+
 def _download_ytdlp_response(target_url, filename, format_id=None, inline=False):
-    if yt_dlp is None:
+    ytdlp_bin = _find_ytdlp_bin()
+    if not ytdlp_bin and yt_dlp is None:
         return Response('İndirme için yt-dlp gerekli', status=500, mimetype='text/plain')
     tmpdir = tempfile.mkdtemp(prefix='misacon_dl_')
-    out_path = os.path.join(tmpdir, 'media.mp4')
+    want_audio = filename.lower().endswith(('.m4a', '.mp3', '.aac', '.wav'))
+    out_tmpl = os.path.join(tmpdir, 'media.%(ext)s')
     ffmpeg_bin = _find_ffmpeg()
-    opts = {
-        'quiet': True,
-        'no_warnings': True,
-        'outtmpl': out_path,
-        'format': format_id or 'best',
-        'merge_output_format': 'mp4',
-    }
-    if ffmpeg_bin:
-        opts['ffmpeg_location'] = ffmpeg_bin
+    fmt = format_id or ('bestaudio[ext=m4a]/bestaudio' if want_audio else 'bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/best')
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            ydl.download([target_url])
-        if not os.path.exists(out_path):
-            files = [f for f in os.listdir(tmpdir) if not f.endswith('.part')]
-            if not files:
-                raise RuntimeError('Medya akışı indirilemedi')
-            out_path = os.path.join(tmpdir, files[0])
-        if ffmpeg_bin and out_path.lower().endswith('.mp4'):
-            fixed_path = os.path.join(tmpdir, 'faststart.mp4')
-            remux = subprocess.run(
-                [ffmpeg_bin, '-y', '-i', out_path, '-c', 'copy', '-movflags', '+faststart', fixed_path],
-                capture_output=True,
-            )
-            if remux.returncode == 0 and os.path.exists(fixed_path) and os.path.getsize(fixed_path) > 0:
-                out_path = fixed_path
+        if ytdlp_bin:
+            cmd = [
+                ytdlp_bin, '--no-playlist', '--no-warnings', '--quiet',
+                '-f', fmt,
+                '--merge-output-format', 'mp4',
+                '-o', out_tmpl,
+            ]
+            if ffmpeg_bin:
+                cmd += ['--ffmpeg-location', ffmpeg_bin]
+            cmd.append(target_url)
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+            if res.returncode != 0:
+                raise RuntimeError((res.stderr or res.stdout or 'yt-dlp indirme hatası').strip())
+        else:
+            opts = {
+                'quiet': True,
+                'no_warnings': True,
+                'outtmpl': out_tmpl,
+                'format': fmt,
+                'merge_output_format': 'mp4',
+                'extractor_args': {'youtube': {'player_client': ['android']}},
+            }
+            if ffmpeg_bin:
+                opts['ffmpeg_location'] = ffmpeg_bin
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                ydl.download([target_url])
+        files = [f for f in os.listdir(tmpdir) if not f.endswith('.part') and not f.endswith('.ytdl')]
+        if not files:
+            raise RuntimeError('Medya akışı indirilemedi')
+        out_path = os.path.join(tmpdir, sorted(files, key=lambda n: os.path.getsize(os.path.join(tmpdir, n)), reverse=True)[0])
+        out_path = _ensure_mac_compatible(ffmpeg_bin, out_path, tmpdir, want_audio=want_audio)
         size = os.path.getsize(out_path)
     except Exception as exc:
         shutil.rmtree(tmpdir, ignore_errors=True)

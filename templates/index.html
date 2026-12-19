@@ -194,11 +194,12 @@
             <span class="visually-hidden">Hedef kalite</span>
             <select id="qualityPref">
               <option value="auto">Otomatik (En Yüksek)</option>
+              <option value="uhd">4K / 2K (2160p–1440p)</option>
               <option value="1080p">1080p Full HD</option>
               <option value="720p">720p HD</option>
               <option value="480p">480p SD</option>
-              <option value="360p">360p Hızlı</option>
-              <option value="audio">Sadece Ses (MP3)</option>
+              <option value="360p">360p–144p Hızlı</option>
+              <option value="audio">Sadece Ses (M4A/MP3)</option>
             </select>
           </label>
           <button id="fetchBtn" class="btn btn--accent command__go" type="button">
@@ -238,10 +239,11 @@
 
           <div class="seg" id="qualityFilters" role="tablist" aria-label="Kalite filtresi">
             <button class="seg__btn filter-btn active" data-filter="all" type="button">Tümü</button>
+            <button class="seg__btn filter-btn" data-filter="uhd" type="button">4K / 2K</button>
             <button class="seg__btn filter-btn" data-filter="1080p" type="button">1080p</button>
             <button class="seg__btn filter-btn" data-filter="720p" type="button">720p</button>
-            <button class="seg__btn filter-btn" data-filter="sd" type="button">480p–360p</button>
-            <button class="seg__btn filter-btn" data-filter="audio" type="button">MP3</button>
+            <button class="seg__btn filter-btn" data-filter="sd" type="button">480p–144p</button>
+            <button class="seg__btn filter-btn" data-filter="audio" type="button">Ses</button>
           </div>
 
           <div class="formats" id="formatList"></div>

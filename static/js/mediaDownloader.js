@@ -19,8 +19,8 @@
   const filterButtons = document.querySelectorAll('#qualityFilters .filter-btn');
 
   const PLATFORM_ICONS = { ig: 'i-ig', yt: 'i-yt', tt: 'i-tt', kick: 'i-kick', link: 'i-link' };
-  const PREF_TO_FILTER = { auto: 'all', audio: 'audio', '1080p': '1080p', '720p': '720p', '480p': 'sd', '360p': 'sd' };
-  const FILTER_NAMES = { all: 'Tümü', '1080p': '1080p Full HD', '720p': '720p HD', sd: '480p–360p SD', audio: 'MP3 / Ses' };
+  const PREF_TO_FILTER = { auto: 'all', uhd: 'uhd', audio: 'audio', '1080p': '1080p', '720p': '720p', '480p': 'sd', '360p': 'sd' };
+  const FILTER_NAMES = { all: 'Tümü', uhd: '4K / 2K', '1080p': '1080p Full HD', '720p': '720p HD', sd: '480p–144p SD', audio: 'MP3 / Ses' };
   const MIRROR_LABELS = {
     snapinsta: 'SnapInsta', fastdl: 'FastDL', saveclip: 'SaveClip', ddinstagram: 'ddinstagram',
     ssyoutube: 'SSYouTube · 1080p', y2mate_mp4: 'Y2Mate · MP4 1080p/720p', y2mate_mp3: 'Y2Mate · MP3 320 kbps',
@@ -75,9 +75,10 @@
   function matchesFilter(f, filter) {
     const q = Number(f.quality) || 0;
     switch (filter) {
-      case '1080p': return f.quality_tag === '1080p' || q >= 1080;
+      case 'uhd': return ['2160p', '1440p'].includes(f.quality_tag) || q >= 1440;
+      case '1080p': return f.quality_tag === '1080p' || (q >= 1080 && q < 1440);
       case '720p': return f.quality_tag === '720p' || (q >= 720 && q < 1080);
-      case 'sd': return ['480p', '360p', '240p'].includes(f.quality_tag) || (q > 0 && q < 720);
+      case 'sd': return ['480p', '360p', '240p', '144p'].includes(f.quality_tag) || (q > 0 && q < 720);
       case 'audio': return f.type === 'audio' || f.quality_tag === 'audio';
       default: return true;
     }
