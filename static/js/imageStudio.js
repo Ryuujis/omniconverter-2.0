@@ -1,10 +1,8 @@
-/* Sekme 02 Ek Modlar — Görüntü Bozma, Efektler, Sansür & Fotoğraf Stüdyosu */
 (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
 
-  // ---------------- Alt mod geçişi (Dönüştür / Bozma / Filigran & Araçlar) ----------------
   const imgModeBtns = document.querySelectorAll('[data-img-mode]');
   const imgModes = document.querySelectorAll('.img-mode');
   imgModeBtns.forEach((btn) => btn.addEventListener('click', () => {
@@ -12,7 +10,6 @@
     imgModes.forEach((p) => p.classList.toggle('active', p.id === `img-mode-${btn.dataset.imgMode}`));
   }));
 
-  // ---------------- Mod 2: Görüntü Bozma & Efekt Stüdyosu ----------------
   const distDrop = $('distDrop');
   const distInput = $('distInput');
   const distCanvas = $('distCanvas');
@@ -35,7 +32,7 @@
 
   let srcImg = null;
   let srcName = 'gorsel';
-  let redactBoxes = []; // {x, y, w, h, kind} in natural image coordinates
+  let redactBoxes = [];
   let dragStart = null;
   let dragCurrent = null;
 
@@ -147,7 +144,6 @@
     ctx.drawImage(srcImg, 0, 0, w, h);
     ctx.restore();
 
-    // Pikselleştirme
     const px = Number(controls.pixelate.value || 1);
     if (px > 1) {
       const sw = Math.max(1, Math.floor(w / px));
@@ -163,7 +159,6 @@
       ctx.restore();
     }
 
-    // Glitch (RGB kanal kaydırma + yatay dilim kayması)
     const glitch = Number(controls.glitch.value || 0);
     if (glitch > 0) {
       const imgData = ctx.getImageData(0, 0, w, h);
@@ -185,7 +180,6 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
-    // Renk efektleri, Posterize & Gürültü
     const filter = controls.filter.value;
     const posterize = Number(controls.posterize.value || 32);
     const noise = Number(controls.noise.value || 0);
@@ -225,7 +219,6 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
-    // Tarama çizgileri (CRT Scanlines)
     const scan = Number(controls.scanlines.value || 0);
     if (scan > 0) {
       ctx.save();
@@ -237,7 +230,6 @@
       ctx.restore();
     }
 
-    // Bölge sansür kutuları (Redact / Pixelate Box)
     const boxes = dragCurrent && dragStart
       ? [...redactBoxes, normalizeBox(dragStart, dragCurrent, controls.redactMode.value)]
       : redactBoxes;
@@ -362,7 +354,6 @@
 
   updateSliderLabels();
 
-  // ---------------- Mod 3: Filigran, Çerçeve, Sosyal Boyut, EXIF & Palet ----------------
   const stDrop = $('stDrop');
   const stInput = $('stInput');
   const stCanvas = $('stCanvas');
@@ -429,7 +420,6 @@
     ctx.fillStyle = borderColor;
     ctx.fillRect(0, 0, stCanvas.width, stCanvas.height);
 
-    // Cover fit inside targetW x targetH
     const scale = Math.max(targetW / stImg.naturalWidth, targetH / stImg.naturalHeight);
     const dw = stImg.naturalWidth * scale;
     const dh = stImg.naturalHeight * scale;
@@ -507,7 +497,6 @@
     }, 'image/png');
   });
 
-  // ---------------- Mod 4: Görsel -> Yazı (OCR) ----------------
   const ocrDrop = $('ocrDrop');
   const ocrInput = $('ocrInput');
   const ocrPreview = $('ocrPreview');

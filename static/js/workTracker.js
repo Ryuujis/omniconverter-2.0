@@ -1,8 +1,3 @@
-/* ==========================================================================
-   Misacon — Çalışma Takipçisi (sekme 06)
-   Dört haftalık çalışma süresi takvimi; kirito_data.json ve Telegram entegrasyonu.
-   ========================================================================== */
-
 (() => {
   'use strict';
 
@@ -39,7 +34,7 @@
     const text = raw.trim();
     if (text === '' || text === '-') return { kind: 'empty', minutes: 0 };
     let minutes;
-    // Saat ve dakika ayrımı: 2:30, 2h30, 2.30, 2,30
+
     const clock = text.match(/^(\d+)\s*(?::|h|\.|,)\s*(\d{1,2})$/i);
     if (clock) {
       const h = Number(clock[1]);
@@ -67,7 +62,6 @@
     saveStatus.dataset.state = state;
   }
 
-  // Tablo satır ve hücrelerini oluştur
   for (let week = 0; week < WEEKS; week++) {
     const row     = document.createElement('tr');
     const heading = document.createElement('th');
@@ -228,7 +222,6 @@
     saveTimer = setTimeout(saveLocal, 350);
   }
 
-  // Sunucuya kaydet (saves/kirito_data.json ve Telegram bildirim)
   async function saveServer() {
     clearTimeout(saveTimer);
     saveTimer = null;
@@ -291,7 +284,6 @@
     }
   }
 
-  // Tüm tabloyu Telegram'a rapor olarak gönder
   async function sendTelegramTable() {
     const btn = telegramButton;
     if (!btn || btn.disabled) return;
@@ -339,7 +331,6 @@
     }
   }
 
-  // Sunucudan (kirito_data.json) veya yerel depolamadan yükle
   async function load() {
     let serverLoaded = false;
     try {
@@ -360,10 +351,9 @@
         }
       }
     } catch {
-      // Çevrimdışıysa devam et
+
     }
 
-    // LocalStorage yedeğinden yükle
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw !== null) {

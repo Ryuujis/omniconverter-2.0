@@ -1,4 +1,3 @@
-/* Sekme 2 — Görsel Dönüştürücü */
 (function () {
   'use strict';
 
@@ -24,7 +23,7 @@
   const MIME = { JPEG: 'image/jpeg', PNG: 'image/png', WEBP: 'image/webp', BMP: 'image/bmp', ICO: 'image/x-icon' };
   const CANVAS_FORMATS = ['JPEG', 'PNG', 'WEBP'];
   const queue = [];
-  const shown = new Set(); // giriş animasyonu yalnız ilk çizimde oynar
+  const shown = new Set();
   let seq = 0;
 
   const ext = (fmt) => (fmt === 'JPEG' ? 'jpg' : fmt.toLowerCase());
@@ -117,7 +116,7 @@
   async function convertOnServer(item, fmt) {
     let source = item.file;
     if (isSvg(item.file)) {
-      // Pillow SVG okuyamaz: önce tarayıcıda PNG'ye rasterleştir, ölçeği sunucuya bırak.
+
       const canvas = await drawToCanvas(item.file, 1, null);
       source = new File([await toBlob(canvas, 'image/png')], `${baseName(item.name)}.png`, { type: 'image/png' });
     }

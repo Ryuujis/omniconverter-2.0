@@ -1,4 +1,3 @@
-/* Misacon — global işlevler: toast, byte biçimi, sekmeler, sağlık, pano. */
 (function () {
   'use strict';
 
@@ -53,7 +52,6 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   };
 
-  // Ortak bırakma alanı bağlayıcısı
   window.bindDropZone = function (zone, input, onFiles) {
     if (!zone || !input) return;
     ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => {
@@ -77,7 +75,6 @@
     });
   };
 
-  // ---------------- Sekmeler ----------------
   const tabButtons = document.querySelectorAll('.tab-btn');
   const panes = document.querySelectorAll('.tab-pane');
   const crumb = document.getElementById('crumbName');
@@ -102,7 +99,6 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }));
 
-  // ---------------- Sağlık kontrolü ----------------
   const dot = document.querySelector('#statusBadge .status-dot');
   const statusText = document.getElementById('statusText');
   fetch('/api/health')
@@ -118,7 +114,6 @@
       statusText.textContent = 'Çevrimdışı';
     });
 
-  // ---------------- Pano: bağlantı yapıştır ----------------
   document.getElementById('pasteLinkBtn')?.addEventListener('click', async () => {
     try {
       const text = (await navigator.clipboard.readText()).trim();
@@ -136,7 +131,6 @@
     }
   });
 
-  // ---------------- Pano: görsel yapıştır ----------------
   document.addEventListener('paste', (e) => {
     const items = Array.from(e.clipboardData?.items || []);
     const imageItem = items.find((it) => it.kind === 'file' && it.type.startsWith('image/'));
@@ -152,7 +146,6 @@
     }
   });
 
-  // ---------------- Tema (Koyu / Krem) ----------------
   const THEME_KEY = 'misacon_theme';
   const themeBtn = document.getElementById('themeToggleBtn');
   const themeLabel = document.getElementById('themeToggleLabel');
@@ -185,7 +178,6 @@
     applyTheme(next);
   });
 
-  // ---------------- Kart ışığı (rAF ile akıcı) ----------------
   let glowRaf = 0;
   let lastPointer = null;
   document.addEventListener('pointermove', (e) => {

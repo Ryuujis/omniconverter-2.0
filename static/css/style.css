@@ -1,8 +1,3 @@
-/* ==========================================================================
-   Misacon — görsel sistem
-   Obsidyen zemin · kemik beyazı metin · tek vurgu: sinyal kırmızısı
-   ========================================================================== */
-
 :root {
   --bg: #09090b;
   --bg-2: #0e0e11;
@@ -85,9 +80,6 @@ kbd {
 ::-webkit-scrollbar-thumb:hover { background-color: rgba(241,235,224,.2); }
 ::-webkit-scrollbar-track { background: transparent; }
 
-/* --------------------------------------------------------------------------
-   Atmosfer
-   -------------------------------------------------------------------------- */
 .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; contain: strict; }
 .ambient__glow { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .5; will-change: transform; }
 .ambient__glow--a {
@@ -114,9 +106,6 @@ kbd {
 @keyframes drift-a { to { transform: translate(-140px, 120px) scale(1.12); } }
 @keyframes drift-b { to { transform: translate(180px, -90px) scale(.92); } }
 
-/* --------------------------------------------------------------------------
-   Kabuk
-   -------------------------------------------------------------------------- */
 .shell {
   position: relative; z-index: 1;
   display: grid;
@@ -124,7 +113,6 @@ kbd {
   min-height: 100vh;
 }
 
-/* Kenar çubuğu */
 .rail {
   position: sticky; top: 0; height: 100vh;
   display: flex; flex-direction: column; gap: 20px;
@@ -186,7 +174,6 @@ kbd {
 }
 .rail__note { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
 
-/* Sahne */
 .stage { min-width: 0; padding: 22px clamp(20px, 4vw, 64px) 40px; }
 .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -197,9 +184,6 @@ kbd {
 .crumb__sep { color: var(--faint); }
 #crumbName { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* --------------------------------------------------------------------------
-   Sekme panelleri
-   -------------------------------------------------------------------------- */
 .tab-pane { display: none; }
 .tab-pane.active { display: block; }
 .tab-pane.active > * { animation: rise .7s var(--ease) both; }
@@ -235,9 +219,6 @@ kbd {
 .hero__title em { font-style: italic; color: var(--accent); }
 .hero__lede { margin: 16px 0 0; max-width: 56ch; color: var(--ink-2); font-size: 16.5px; }
 
-/* --------------------------------------------------------------------------
-   Kartlar, düğmeler, alanlar
-   -------------------------------------------------------------------------- */
 .card {
   position: relative;
   border: 1px solid var(--line);
@@ -373,9 +354,6 @@ kbd {
 .grid { display: grid; gap: 20px; }
 .stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 
-/* --------------------------------------------------------------------------
-   Bırakma alanları
-   -------------------------------------------------------------------------- */
 .drop {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
@@ -417,9 +395,6 @@ kbd {
 .empty__art span:nth-child(2) { left: 30px; top: 4px; rotate: 9deg; }
 .empty__art span:nth-child(3) { left: 16px; top: 0; border-color: rgba(255,90,54,.5); background: linear-gradient(180deg, rgba(255,90,54,.16), rgba(255,90,54,.02)); }
 
-/* --------------------------------------------------------------------------
-   01 İndirici
-   -------------------------------------------------------------------------- */
 .card--command { padding: 10px; border-radius: 28px; }
 .command {
   display: flex; align-items: center; gap: 8px;
@@ -539,7 +514,6 @@ kbd {
 .mirrors__list { display: flex; flex-wrap: wrap; gap: 8px; }
 .mirrors__list:empty::before { content: "Bu platform için ayna bağlantı yok."; color: var(--faint); font-size: 13px; }
 
-/* Akış anlatımı */
 .flow {
   list-style: none; margin: 40px 0 0; padding: 0;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -557,7 +531,6 @@ kbd {
   .flow li + li { border-top: 1px solid var(--line); }
 }
 
-/* İskelet */
 .sk-col { display: flex; flex-direction: column; gap: 12px; }
 .sk {
   border-radius: 12px;
@@ -571,9 +544,6 @@ kbd {
 .w40 { width: 40%; } .w60 { width: 60%; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
-/* --------------------------------------------------------------------------
-   02 Görsel
-   -------------------------------------------------------------------------- */
 .grid--image { grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); align-items: start; }
 .queue-card { min-height: 100%; }
 .queue-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
@@ -634,9 +604,6 @@ kbd {
   background-size: 250% 100%; animation: shimmer 1.1s linear infinite;
 }
 
-/* --------------------------------------------------------------------------
-   03 PDF
-   -------------------------------------------------------------------------- */
 .modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .mode-btn {
   display: flex; align-items: center; gap: 14px; text-align: left;
@@ -765,9 +732,6 @@ kbd {
 .kind--img { background: rgba(147,182,255,.12); color: var(--info); }
 .kind--doc { background: var(--accent-soft); color: var(--accent-hi); }
 
-/* --------------------------------------------------------------------------
-   04 Ses
-   -------------------------------------------------------------------------- */
 .grid--audio { grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); align-items: stretch; }
 .grid--audio .drop { min-height: 100%; }
 .deck { display: flex; flex-direction: column; gap: 18px; }
@@ -804,9 +768,6 @@ kbd {
 .deck__controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .deck__controls audio { flex: 1; min-width: 240px; height: 46px; border-radius: 14px; filter: invert(.92) hue-rotate(180deg) saturate(.6); }
 
-/* --------------------------------------------------------------------------
-   05 Araçlar
-   -------------------------------------------------------------------------- */
 .grid--tools { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
 .tool { display: flex; flex-direction: column; gap: 18px; }
 .tool .field { margin-bottom: 0; }
@@ -867,9 +828,6 @@ kbd {
 .b64-preview img { max-width: 100%; max-height: 260px; border-radius: 8px; animation: pop .5s var(--ease-spring); }
 .b64-preview__empty { color: var(--faint); font-size: 13px; font-style: italic; font-family: var(--serif); }
 
-/* --------------------------------------------------------------------------
-   Bildirimler
-   -------------------------------------------------------------------------- */
 .toasts {
   position: fixed; right: 22px; bottom: 22px; z-index: 50;
   display: flex; flex-direction: column; gap: 10px; align-items: flex-end;
@@ -906,9 +864,6 @@ kbd {
   font: 12px var(--mono); color: var(--faint);
 }
 
-/* --------------------------------------------------------------------------
-   Duyarlı düzen
-   -------------------------------------------------------------------------- */
 @media (max-width: 1180px) {
   .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid--image, .grid--pdf { grid-template-columns: minmax(0, 1fr); }
@@ -969,12 +924,6 @@ kbd {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 
-/* ==========================================================================
-   06 — Çalışma Takipçisi (wt- önekli)
-   Renk sistemi: mevcut --bg / --accent / --ink / --line token'larını kullanır.
-   ========================================================================== */
-
-/* Orbit sahnesi ---------------------------------------------------------- */
 .wt-hero-grid {
   display: grid;
   grid-template-columns: auto minmax(0, 1.15fr) minmax(280px, 420px);
@@ -1061,7 +1010,6 @@ kbd {
 }
 .wt-orbit-label span { color: var(--accent); }
 
-/* Özet çubuğu ------------------------------------------------------------ */
 .wt-summary-bar {
   display: flex;
   align-items: center;
@@ -1098,7 +1046,6 @@ kbd {
   stroke: #0c2414 !important;
 }
 
-/* Tablo alanı ------------------------------------------------------------ */
 .wt-workspace {
   padding: 0;
   overflow: hidden;
@@ -1173,7 +1120,6 @@ kbd {
 .wt-workspace tbody tr:last-child td,
 .wt-workspace tbody tr:last-child th { border-bottom: 0; }
 
-/* Giriş hücreleri -------------------------------------------------------- */
 .wt-time-input {
   width: 100%;
   min-width: 0;
@@ -1217,7 +1163,6 @@ kbd {
   pointer-events: none;
 }
 
-/* Hafta toplamı ---------------------------------------------------------- */
 .wt-week-total-cell {
   padding-left: 20px;
   padding-right: 12px;
@@ -1272,7 +1217,6 @@ kbd {
   letter-spacing: -.5px;
 }
 
-/* Alt çubuk -------------------------------------------------------------- */
 .wt-workspace-foot {
   display: flex;
   align-items: center;
@@ -1304,7 +1248,6 @@ kbd {
 .wt-save-status[data-state='error']  { color: var(--bad); }
 .wt-save-status[data-state='error']  .wt-status-dot { background: var(--bad); }
 
-/* İçgörüler -------------------------------------------------------------- */
 .wt-insights {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1372,7 +1315,6 @@ kbd {
   white-space: nowrap;
 }
 
-/* Diyalog ---------------------------------------------------------------- */
 #wt-clear-dialog {
   color: var(--ink);
   background: var(--bg-3);
@@ -1403,7 +1345,6 @@ kbd {
   margin-top: 22px;
 }
 
-/* Responsive ------------------------------------------------------------ */
 @media (max-width: 940px) {
   .wt-hero-grid { grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; }
   .wt-orbit-scene { grid-column: 1 / -1; height: 230px; width: min(420px, 100%); margin: 10px auto 0; justify-self: center; }
@@ -1423,9 +1364,6 @@ kbd {
   .wt-orbit-label { font-size: 8px; bottom: 0; right: 0; }
 }
 
-/* ==========================================================================
-   Krem (Açık) Tema — [data-theme="cream"]
-   ========================================================================== */
 [data-theme="cream"] {
   color-scheme: light;
   --bg: #f6f1e7;
@@ -1578,9 +1516,6 @@ kbd {
   }
 }
 
-/* ==========================================================================
-   Ek Stüdyo Modları (Görsel Bozma, PDF Düzenle, Dosya Araçları)
-   ========================================================================== */
 .img-mode,
 .tool-mode,
 .text-mode { display: none; }
@@ -1674,7 +1609,6 @@ kbd {
 .cmp-badge.is-same { color: var(--ok); background: rgba(143, 227, 173, .1); border-color: rgba(143, 227, 173, .3); }
 .cmp-badge.is-diff { color: var(--warn); background: rgba(255, 181, 71, .1); border-color: rgba(255, 181, 71, .3); }
 
-/* Genişletilmiş Araç Stüdyosu (07–12) */
 .kit-bar {
   display: flex;
   flex-direction: column;

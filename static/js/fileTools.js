@@ -1,10 +1,8 @@
-/* Sekme 05 Ek Mod — Dosya Araçları (ZIP, Hash, İnceleyici, Şifreleme, Karşılaştırma) */
 (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
 
-  // ---------------- Alt mod geçişi (Hızlı Araçlar / Dosya Araçları) ----------------
   const toolModeBtns = document.querySelectorAll('[data-tool-mode]');
   const toolModes = document.querySelectorAll('.tool-mode');
   toolModeBtns.forEach((btn) => btn.addEventListener('click', () => {
@@ -12,7 +10,6 @@
     toolModes.forEach((p) => p.classList.toggle('active', p.id === `tool-mode-${btn.dataset.toolMode}`));
   }));
 
-  // ---------------- 1. ZIP Oluşturucu & Tarayıcı ----------------
   const zipDrop = $('zipDrop');
   const zipInput = $('zipInput');
   const zipList = $('zipList');
@@ -91,7 +88,6 @@
     renderZipList([], false);
   });
 
-  // ---------------- 2. Dosya İnceleyici & Hash ----------------
   const fiDrop = $('fiDrop');
   const fiInput = $('fiInput');
   const fiMeta = $('fiMeta');
@@ -126,7 +122,6 @@
     });
   }
 
-  // ---------------- 3. İstemci İçi AES-GCM Dosya Şifrele & Çöz ----------------
   const encDrop = $('encDrop');
   const encInput = $('encInput');
   const encPass = $('encPass');
@@ -173,7 +168,6 @@
       const plain = await encFile.arrayBuffer();
       const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
 
-      // Header: MAGIC(4="MSCN") + nameLen(2) + nameBytes + salt(16) + iv(12) + cipher
       const nameBytes = new TextEncoder().encode(encFile.name);
       const out = new Uint8Array(4 + 2 + nameBytes.length + 16 + 12 + cipher.byteLength);
       out.set([77, 83, 67, 78], 0);
@@ -213,7 +207,6 @@
     }
   });
 
-  // ---------------- 4. Dosya Karşılaştır ----------------
   const cmpA = $('cmpFileA');
   const cmpB = $('cmpFileB');
   const cmpOut = $('cmpOut');

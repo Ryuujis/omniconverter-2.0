@@ -1,4 +1,3 @@
-/* Sekme 1 — Reels & Video İndirici */
 (function () {
   'use strict';
 

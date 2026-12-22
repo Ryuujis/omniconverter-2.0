@@ -1,4 +1,3 @@
-/* Sekme 4 — Videodan Ses Çıkarma (tamamen tarayıcıda) */
 (function () {
   'use strict';
 

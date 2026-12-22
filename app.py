@@ -19,28 +19,27 @@ from flask import Flask, Response, jsonify, redirect, render_template, request, 
 
 try:
     from PIL import Image, ImageOps
-except ImportError:  # pragma: no cover
+except ImportError:
     Image = None
     ImageOps = None
 
 try:
-    import fitz  # PyMuPDF
-except ImportError:  # pragma: no cover
+    import fitz
+except ImportError:
     fitz = None
 
 try:
     import yt_dlp
-except ImportError:  # pragma: no cover
+except ImportError:
     yt_dlp = None
 
 try:
     import parth_dl
-except ImportError:  # pragma: no cover
+except ImportError:
     parth_dl = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# .env yükleyici
 def _load_env():
     env_file = os.path.join(BASE_DIR, '.env')
     try:
@@ -75,10 +74,6 @@ app.config['PERMANENT_SESSION_LIFETIME'] = datetime.timedelta(days=30)
 USER_AGENT = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36')
 
-
-# --------------------------------------------------------------------------
-# Kimlik doğrulama & Oturum
-# --------------------------------------------------------------------------
 @app.before_request
 def auth_middleware():
     if request.path.startswith('/static/') or request.path == '/api/health':
@@ -90,13 +85,11 @@ def auth_middleware():
             return jsonify({'success': False, 'error': 'Giriş yapmanız gerekiyor.', 'login_required': True}), 401
         return redirect(url_for('login'))
 
-
 def _configured_users():
     return {
         os.environ.get('ADMIN_USERNAME', 'kirito'): os.environ.get('ADMIN_PASSWORD', 'asuna<3kirito'),
         'haruka': 'haruka124',
     }
-
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -119,20 +112,14 @@ def login():
 
     return render_template('login.html', error=error)
 
-
 @app.route('/logout')
 def logout():
     session.clear()
     return redirect(url_for('login'))
 
-
-# --------------------------------------------------------------------------
-# Sayfa ve sağlık
-# --------------------------------------------------------------------------
 @app.route('/')
 def index():
     return render_template('index.html')
-
 
 @app.route('/api/health')
 def health():
@@ -143,10 +130,6 @@ def health():
         'has_parthdl': parth_dl is not None,
     })
 
-
-# --------------------------------------------------------------------------
-# Medya analizi
-# --------------------------------------------------------------------------
 def detect_platform(url):
     u = url.lower()
     if 'instagram.com' in u:
@@ -163,7 +146,6 @@ def detect_platform(url):
         return 'kick'
     return 'generic'
 
-
 def instagram_shortcode(url):
     for pattern in (r'instagram\.com/share/reel/([A-Za-z0-9_-]+)',
                     r'instagram\.com/(?:reel|reels|p|tv)/([A-Za-z0-9_-]+)'):
@@ -171,7 +153,6 @@ def instagram_shortcode(url):
         if m:
             return m.group(1)
     return None
-
 
 def youtube_id(url):
     for pattern in (r'[?&]v=([A-Za-z0-9_-]{11})',
@@ -184,13 +165,11 @@ def youtube_id(url):
             return m.group(1)
     return None
 
-
 def _find_ytdlp_bin():
     local_bin = os.path.join(BASE_DIR, 'bin', 'yt-dlp')
     if os.path.isfile(local_bin) and os.access(local_bin, os.X_OK):
         return local_bin
     return shutil.which('yt-dlp')
-
 
 def ytdlp_extract(url, extra=None):
     ytdlp_bin = _find_ytdlp_bin()
@@ -210,7 +189,6 @@ def ytdlp_extract(url, extra=None):
         'skip_download': True,
         'socket_timeout': 6,
         'noplaylist': True,
-        # Biçim seçimini yt-dlp'ye bırakma: ham listeyi biz süzüyoruz.
         'format': 'all',
         'ignore_no_formats_error': True,
     }
@@ -221,7 +199,6 @@ def ytdlp_extract(url, extra=None):
             return ydl.extract_info(url, download=False)
     except Exception:
         return None
-
 
 def best_direct_url(info):
     """Sesli tek dosya akışını tercih et; yoksa herhangi bir doğrudan video akışı."""
@@ -234,7 +211,6 @@ def best_direct_url(info):
     with_audio = [f for f in usable if f.get('acodec') != 'none']
     pool = with_audio or usable
     return pool[-1]['url'] if pool else ''
-
 
 def height_label(h):
     if h and h >= 2160:
@@ -255,14 +231,12 @@ def height_label(h):
         return '144p', f'{h}p'
     return 'audio', 'MP3 / Ses'
 
-
 def empty_result(url, platform):
     return {
         'url': url, 'platform': platform, 'title': '', 'thumbnail': '',
         'duration': 0, 'author': '', 'formats': [], 'direct_video_url': '',
         'embed_url': '', 'fallback_links': {},
     }
-
 
 def analyze_instagram(url, data):
     code = instagram_shortcode(url)
@@ -339,7 +313,6 @@ def analyze_instagram(url, data):
             'url': data['direct_video_url'], 'filesize': 0,
         })
 
-
 def analyze_youtube(url, data):
     vid = youtube_id(url)
     if vid:
@@ -394,14 +367,12 @@ def analyze_youtube(url, data):
             has_audio = (acodec != 'none')
             fps = int(f.get('fps') or 0)
             tbr = float(f.get('tbr') or 0)
-            # MacBook/QuickTime uyumu için önce H.264 (avc1), sonra sesli tek dosya, sonra yüksek fps/bitrate
             score = (1 if is_h264 else 0, 1 if has_audio else 0, fps, tbr)
             prev = by_height.get(h)
             if prev and prev[0] >= score:
                 continue
             tag, nice = height_label(h)
             fps_str = f' {fps}fps' if fps > 30 else ''
-            # Yükseklik bazlı seçici: istemci değişse bile tam çözünürlüğü + AAC sesi alır
             dl_fmt = (
                 f'bestvideo[height<={h}][vcodec^=avc1]+bestaudio[ext=m4a]/'
                 f'bestvideo[height<={h}]+bestaudio/'
@@ -452,7 +423,6 @@ def analyze_youtube(url, data):
         data['direct_video_url'] = direct_muxed
     elif video:
         data['direct_video_url'] = video[0]['url']
-
 
 def analyze_kick(url, data):
     info = ytdlp_extract(url, {'socket_timeout': 10})
@@ -521,7 +491,6 @@ def analyze_kick(url, data):
     direct_mp4 = next((v['url'] for v in videos if '.m3u8' not in v['url'].lower()), '')
     data['direct_video_url'] = direct_mp4 or (videos[0]['url'] if videos else '')
 
-
 def analyze_tiktok(url, data):
     enc = quote(url, safe='')
     data['fallback_links'] = {
@@ -546,7 +515,6 @@ def analyze_tiktok(url, data):
             if vcodec == 'none' or acodec == 'none':
                 continue
             fid = str(f.get('format_id') or '')
-            # Filigranlı 'download' veya tarayıcıda sorun çıkarabilen bytevc1 yerine h264'ü tercih et
             is_h264 = 'h264' in vcodec.lower() or 'avc' in vcodec.lower() or 'h264' in fid.lower()
             is_watermarked = fid.lower().startswith('download')
             h = int(f.get('height') or 0)
@@ -624,7 +592,6 @@ def analyze_tiktok(url, data):
         except Exception:
             pass
 
-
 def analyze_generic(url, data):
     info = ytdlp_extract(url, {'socket_timeout': 10})
     if not info:
@@ -679,7 +646,6 @@ def analyze_generic(url, data):
                                     'quality_tag': '720p', 'ext': 'mp4', 'type': 'video',
                                     'url': direct, 'filesize': 0})
 
-
 @app.route('/api/media-info', methods=['POST'])
 def media_info():
     payload = request.get_json(silent=True) or {}
@@ -703,7 +669,6 @@ def media_info():
     except Exception as exc:
         return jsonify({'error': f'Analiz başarısız: {exc}'}), 500
 
-
 def _find_ffmpeg():
     found = shutil.which('ffmpeg')
     if found:
@@ -713,7 +678,6 @@ def _find_ffmpeg():
         return imageio_ffmpeg.get_ffmpeg_exe()
     except Exception:
         return None
-
 
 def _ensure_mac_compatible(ffmpeg_bin, in_path, tmpdir, want_audio=False):
     """MacBook / QuickTime uyumlu çıktı üret (Video: H.264 + AAC MP4 faststart, Ses: AAC M4A)."""
@@ -756,7 +720,6 @@ def _ensure_mac_compatible(ffmpeg_bin, in_path, tmpdir, want_audio=False):
     if res.returncode == 0 and os.path.exists(out_mp4) and os.path.getsize(out_mp4) > 0:
         return out_mp4
     return in_path
-
 
 def _download_ytdlp_response(target_url, filename, format_id=None, inline=False):
     ytdlp_bin = _find_ytdlp_bin()
@@ -825,7 +788,6 @@ def _download_ytdlp_response(target_url, filename, format_id=None, inline=False)
 
     return Response(generate(), headers=headers, content_type=ctype)
 
-
 @app.route('/api/proxy-download')
 def proxy_download():
     url = request.args.get('url')
@@ -874,22 +836,16 @@ def proxy_download():
     return Response(generate(), headers=headers,
                     content_type=upstream.headers.get('content-type') or 'video/mp4')
 
-
-# --------------------------------------------------------------------------
-# Görsel dönüştürme (Pillow)
-# --------------------------------------------------------------------------
 FORMAT_MAP = {'JPG': 'JPEG', 'JPEG': 'JPEG', 'PNG': 'PNG', 'WEBP': 'WEBP',
               'BMP': 'BMP', 'GIF': 'GIF', 'ICO': 'ICO'}
 MIME_MAP = {'JPEG': 'image/jpeg', 'PNG': 'image/png', 'WEBP': 'image/webp',
             'BMP': 'image/bmp', 'GIF': 'image/gif', 'ICO': 'image/x-icon'}
-
 
 def parse_hex(value):
     value = (value or '').lstrip('#')
     if re.fullmatch(r'[0-9a-fA-F]{6}', value):
         return tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
     return (255, 255, 255)
-
 
 @app.route('/api/convert-image', methods=['POST'])
 def convert_image():
@@ -954,7 +910,6 @@ def convert_image():
     except Exception as exc:
         return jsonify({'error': f'Görsel dönüştürme başarısız: {exc}'}), 500
 
-
 @app.route('/api/image/ocr', methods=['POST'])
 def image_ocr():
     file = request.files.get('file')
@@ -1004,10 +959,6 @@ def image_ocr():
             except Exception:
                 pass
 
-
-# --------------------------------------------------------------------------
-# PDF Araçları (PyMuPDF / fitz)
-# --------------------------------------------------------------------------
 def _parse_page_ranges(spec, total_pages):
     """'1-3, 5, 7-9' biçimindeki 1-tabanlı sayfa aralığını 0-tabanlı indeks listesine çevirir."""
     spec = (spec or '').strip().lower()
@@ -1044,7 +995,6 @@ def _parse_page_ranges(spec, total_pages):
                 seen.add(idx)
                 pages.append(idx)
     return pages
-
 
 @app.route('/api/pdf/inspect', methods=['POST'])
 def pdf_inspect():
@@ -1094,7 +1044,6 @@ def pdf_inspect():
         return jsonify(info)
     except Exception as exc:
         return jsonify({'error': f'PDF incelenemedi: {exc}'}), 500
-
 
 @app.route('/api/pdf/process', methods=['POST'])
 def pdf_process():
@@ -1288,13 +1237,8 @@ def pdf_process():
     except Exception as exc:
         return jsonify({'error': f'PDF işlemi başarısız: {exc}'}), 500
 
-
-# --------------------------------------------------------------------------
-# Belge ayrıştırma
-# --------------------------------------------------------------------------
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 TEXT_EXTS = {'txt', 'md', 'markdown', 'csv', 'rtf', 'json', 'html', 'htm'}
-
 
 def docx_paragraph(p):
     style = p.find(f'{W}pPr/{W}pStyle')
@@ -1318,7 +1262,6 @@ def docx_paragraph(p):
         return {'type': 'heading', 'level': level, 'text': full}
     return {'type': 'paragraph', 'text': full, 'runs': runs}
 
-
 def parse_docx(raw):
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         root = ET.fromstring(z.read('word/document.xml'))
@@ -1338,7 +1281,6 @@ def parse_docx(raw):
                 elements.append({'type': 'table', 'rows': rows})
     return elements
 
-
 def parse_text_lines(text):
     elements = []
     for line in text.splitlines():
@@ -1354,7 +1296,6 @@ def parse_text_lines(text):
             elements.append({'type': 'paragraph', 'text': s})
     return elements
 
-
 def count_words(elements):
     total = 0
     for el in elements:
@@ -1363,7 +1304,6 @@ def count_words(elements):
         else:
             total += len(el['text'].split())
     return total
-
 
 @app.route('/api/convert-document', methods=['POST'])
 def convert_document():
@@ -1397,10 +1337,6 @@ def convert_document():
     except Exception as exc:
         return jsonify({'error': f'Belge işlenirken hata oluştu: {exc}'}), 500
 
-
-# --------------------------------------------------------------------------
-# Çalışma Takibi Kayıtları (saves/ klasörüne kirito_data.json & Telegram API)
-# --------------------------------------------------------------------------
 SAVES_DIR = os.path.join(BASE_DIR, 'saves')
 BACKUPS_DIR = os.path.join(SAVES_DIR, 'backups')
 CASAOS_DIR = os.path.join(BASE_DIR, 'casaos_app')
@@ -1418,14 +1354,12 @@ if os.path.exists(OLDSITE_DIR):
 DAYS_TR = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"]
 DAYS_SHORT_TR = ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
 
-
 def get_telegram_config():
     """Çalışma anında .env veya ortam değişkenlerinden Telegram bilgilerini alır."""
     token = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
     raw_ids = os.environ.get('TELEGRAM_CHAT_IDS', '').strip()
     chat_ids = [cid.strip() for cid in raw_ids.split(',') if cid.strip()]
     return token, chat_ids
-
 
 def send_telegram_message(text):
     """Telegram bot üzerinden tüm kayıtlı chat_id'lere mesaj gönderir."""
@@ -1446,16 +1380,13 @@ def send_telegram_message(text):
             errors.append(f"{chat_id}: {exc}")
     return success_count > 0, errors
 
-
 def _tracker_user():
     raw = (session.get('username') or 'kirito').strip().lower()
     clean = re.sub(r'[^a-z0-9_-]', '', raw)
     return clean or 'kirito'
 
-
 def _tracker_filename(user):
     return f"{user}_data.json"
-
 
 @app.route('/api/tracker/save', methods=['POST'])
 def save_tracker():
@@ -1468,7 +1399,6 @@ def save_tracker():
         if payload is None:
             return jsonify({'success': False, 'error': 'Geçersiz veri gönderildi.'}), 400
 
-        # inputs: 28 elemanlı diziye dönüştür
         if isinstance(payload, list):
             new_data = payload
         elif isinstance(payload, dict):
@@ -1488,7 +1418,6 @@ def save_tracker():
             new_data = list(new_data) + [''] * (28 - len(new_data))
         new_data = [str(x).strip() if x is not None else '' for x in new_data[:28]]
 
-        # Mevcut veriyi oku (değişiklikleri tespit etmek için)
         primary_file = os.path.join(SAVES_DIR, data_filename)
         source_old = primary_file
         if is_legacy_kirito and not os.path.exists(primary_file):
@@ -1507,7 +1436,6 @@ def save_tracker():
             except Exception:
                 old_data = []
 
-        # Değişiklikleri tespit et
         changes = []
         count = max(len(new_data), len(old_data), 28)
         for i in range(count):
@@ -1520,7 +1448,6 @@ def save_tracker():
                 day_name = DAYS_TR[i % 7]
                 changes.append(f"{week_num}. Hafta {day_name}: {old_clean} ➡️ {new_clean}")
 
-        # Kullanıcıya özel veri dosyasına kaydet (saves/ ve kirito için varsa casaos_app/)
         with open(primary_file, 'w', encoding='utf-8') as f:
             json.dump(new_data, f, ensure_ascii=False)
 
@@ -1538,7 +1465,6 @@ def save_tracker():
             except Exception:
                 pass
 
-        # Tarihli yedek oluştur (backups/<user>_data_YYYY-MM-DD.json)
         now = datetime.datetime.now()
         date_str = now.strftime('%Y-%m-%d')
         time_str = now.strftime('%H:%M:%S')
@@ -1561,7 +1487,6 @@ def save_tracker():
             except Exception:
                 pass
 
-        # Telegram bildirimi gönder
         if changes:
             changes_text = "\n".join(changes)
         else:
@@ -1588,7 +1513,6 @@ def save_tracker():
     except Exception as exc:
         return jsonify({'success': False, 'error': str(exc)}), 500
 
-
 @app.route('/api/tracker/load', methods=['GET'])
 def load_tracker():
     try:
@@ -1611,7 +1535,6 @@ def load_tracker():
         return jsonify({'success': True, 'exists': True, 'filename': data_filename, 'data': data})
     except Exception as exc:
         return jsonify({'success': False, 'error': str(exc)}), 500
-
 
 @app.route('/api/tracker/send-telegram', methods=['POST'])
 def send_tracker_telegram():
@@ -1653,7 +1576,6 @@ def send_tracker_telegram():
     except Exception as exc:
         return jsonify({'success': False, 'error': str(exc)}), 500
 
-
 @app.route('/api/tracker/saves', methods=['GET'])
 def list_tracker_saves():
     try:
@@ -1673,7 +1595,6 @@ def list_tracker_saves():
         return jsonify({'success': True, 'saves': files})
     except Exception as exc:
         return jsonify({'success': False, 'error': str(exc)}), 500
-
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5055)), debug=False)

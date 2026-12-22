@@ -1,12 +1,10 @@
-/* Sekme 3 — Belge & PDF Stüdyosu (4 mod) */
 (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
   const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
-  const PT = 0.3528; // 1 pt = 0.3528 mm
+  const PT = 0.3528;
 
-  // ---------------------------------------------------------------- yardımcılar
   const trSafe = (s) => String(s ?? '')
     .replace(/ğ/g, 'g').replace(/Ğ/g, 'G')
     .replace(/ş/g, 's').replace(/Ş/g, 'S')
@@ -63,7 +61,6 @@
     }, 0);
   }
 
-  // ---------------------------------------------------------------- ayrıştırma
   function wAttr(node, name) {
     return node.getAttributeNS(W_NS, name) ?? node.getAttribute(`w:${name}`);
   }
@@ -174,7 +171,6 @@
     return parseOnServer(file);
   }
 
-  // ---------------------------------------------------------------- PDF yazımı
   function makeCursor(doc, margin) {
     const pageH = () => doc.internal.pageSize.getHeight();
     return {
@@ -269,13 +265,11 @@
     doc.addImage(toJpeg(img, w, h), 'JPEG', (pw - dw) / 2, (ph - dh) / 2, dw, dh, undefined, 'FAST');
   }
 
-  // ---------------------------------------------------------------- mod geçişi
   document.querySelectorAll('#tab-pdf .mode-btn').forEach((btn) => btn.addEventListener('click', () => {
     document.querySelectorAll('#tab-pdf .mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
     document.querySelectorAll('#tab-pdf .pdf-mode').forEach((m) => m.classList.toggle('active', m.id === `mode-${btn.dataset.mode}`));
   }));
 
-  // ================================================================ MOD 1
   const docState = { parsed: null };
   const docPreview = $('docPreview');
 

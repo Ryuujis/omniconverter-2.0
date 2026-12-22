@@ -1,10 +1,8 @@
-/* Sekme 03 Ek Modlar — PDF Düzenleyici & PDF → Görsel/Metin */
 (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
 
-  // ---------------- Mod 5: PDF Düzenleyici ----------------
   const peDrop = $('peDrop');
   const peInput = $('peInput');
   const peAction = $('peAction');

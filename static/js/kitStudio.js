@@ -1,6 +1,3 @@
-/* Misacon — Genişletilmiş Araç Stüdyosu (Sekmeler 07–12)
-   Metin, Veri/JSON, Geliştirici, Tasarım, Güvenlik ve Yardımcı araçlar.
-   Tüm işlemler %100 tarayıcıda çalışır ve yalnızca aktif araç DOM'a çizilir. */
 (function () {
   'use strict';
 
@@ -22,9 +19,6 @@
     btn?.addEventListener('click', () => copy(typeof getter === 'function' ? getter() : getter));
   }
 
-  // =========================================================================
-  // 07 — METİN ARAÇLARI
-  // =========================================================================
   const TEXT_TOOLS = [
     {
       id: 'txt-counter', name: 'Kelime & Karakter Sayacı', desc: 'Sözcük, satır ve okuma süresi',
@@ -401,9 +395,6 @@
     },
   ];
 
-  // =========================================================================
-  // 08 — VERİ & JSON ARAÇLARI
-  // =========================================================================
   const DATA_TOOLS = [
     {
       id: 'data-json', name: 'JSON Biçimlendir & Doğrula', desc: 'Formatla, küçült, anahtarları sırala',
@@ -556,9 +547,6 @@
     },
   ];
 
-  // =========================================================================
-  // 09 — GELİŞTİRİCİ ARAÇLARI
-  // =========================================================================
   const DEV_TOOLS = [
     {
       id: 'dev-regex', name: 'Regex Test Aracı', desc: 'Canlı eşleşme vurgulama',
@@ -690,9 +678,6 @@
     },
   ];
 
-  // =========================================================================
-  // 10 — TASARIM ARAÇLARI
-  // =========================================================================
   const DESIGN_TOOLS = [
     {
       id: 'des-grad', name: 'CSS Gradient Oluşturucu', desc: 'Canlı renk geçişi ve CSS',
@@ -809,9 +794,6 @@
     },
   ];
 
-  // =========================================================================
-  // 11 — GÜVENLİK ARAÇLARI
-  // =========================================================================
   const SEC_TOOLS = [
     {
       id: 'sec-pass', name: 'Parola Üretici', desc: 'Kriptografik güçlü parola',
@@ -889,9 +871,6 @@
     },
   ];
 
-  // =========================================================================
-  // 12 — YARDIMCI & HESAP ARAÇLARI
-  // =========================================================================
   const UTIL_TOOLS = [
     {
       id: 'ut-unit', name: 'Birim Dönüştürücü', desc: 'Uzunluk, ağırlık, sıcaklık, veri',
@@ -1051,9 +1030,6 @@
     },
   ];
 
-  // =========================================================================
-  // Kayıt Defteri & Tembel (Lazy) Render
-  // =========================================================================
   const CONVERTCASE_IDS = new Set(['txt-case', 'txt-styles', 'txt-morse', 'txt-binary']);
   const CATEGORIES = {
     'kit-text': TEXT_TOOLS.filter((t) => !CONVERTCASE_IDS.has(t.id)),
@@ -1118,7 +1094,6 @@
     if (tools[0]) selectTool(tools[0]);
   }
 
-  // Sekme açıldığında tembel yükle (sayfa ilk açılışını yavaşlatmaz)
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tab = btn.dataset.tab;
@@ -1126,7 +1101,6 @@
     });
   });
 
-  // 07 Metin Araçları alt mod geçişi (Genel Metin / ConvertCase)
   const textModeBtns = document.querySelectorAll('[data-text-mode]');
   const textModes = document.querySelectorAll('.text-mode');
   textModeBtns.forEach((btn) => btn.addEventListener('click', () => {

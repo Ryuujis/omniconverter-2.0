@@ -1,10 +1,8 @@
-/* Sekme 5 — Hızlı Araçlar: QR, renk kodu, Base64 çözücü */
 (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
 
-  // ---------------------------------------------------------------- QR
   const qrText = $('qrText');
   const qrBox = $('qrBox');
   const QR_DEFAULT = 'https://instagram.com';
@@ -65,7 +63,6 @@
   qrText.addEventListener('input', drawQr);
   drawQr();
 
-  // ---------------------------------------------------------------- Renk
   const band = $('colorBand');
   const bandHex = $('colorBandHex');
   const picker = $('colorPicker');
@@ -136,7 +133,6 @@
 
   applyColor(hexIn.value, false);
 
-  // ---------------------------------------------------------------- Base64
   const b64Text = $('b64Text');
   const b64Preview = $('b64Preview');
 
